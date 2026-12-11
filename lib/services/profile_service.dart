@@ -40,6 +40,25 @@ class ProfileService {
     }),
   );
 
+  /// Admin Edit Profile "Update": businessName, email, address and the
+  /// store photo ('' removes it) in ONE update (never phone / role /
+  /// adminCode). Starts at once; the Future is the server acknowledgement
+  /// (the UI must not await it: `FirestoreWrites.fireAndReport`).
+  Future<void> updateAdminProfile(
+    String uid, {
+    required String businessName,
+    required String email,
+    required String address,
+    required String photoBase64,
+  }) => _guard(
+    () => _users.doc(uid).update({
+      'businessName': businessName,
+      'email': email,
+      'address': address,
+      'photoBase64': photoBase64.isEmpty ? FieldValue.delete() : photoBase64,
+    }),
+  );
+
   /// Saves the base64 photo; null / '' removes it.
   Future<void> updatePhoto(String uid, String? photoBase64) => _guard(
     () => _users.doc(uid).update({

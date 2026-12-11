@@ -9,6 +9,7 @@ class CartItem {
     required this.price,
     required this.image,
     this.quantity = 1,
+    this.imageBase64,
   });
 
   /// Same as the product id, so adding the same product again merges.
@@ -18,8 +19,13 @@ class CartItem {
   /// Unit price in PKR (whole rupees).
   final int price;
 
-  /// Asset path (AppAssets) for now; a URL once products come from Firestore.
+  /// Asset path (AppAssets) of the product image, '' if none. This is
+  /// what an order line stores.
   final String image;
+
+  /// Admin-uploaded product image (base64), shown in the cart only. Never
+  /// copied into orders (keeps order docs small).
+  final String? imageBase64;
 
   /// Always >= 1.
   final int quantity;
@@ -30,8 +36,9 @@ class CartItem {
       CartItem(
         id: product.id,
         name: product.name,
-        price: product.price,
-        image: product.image,
+        price: product.finalPrice,
+        image: product.imageAsset ?? '',
+        imageBase64: product.imageBase64,
         quantity: quantity,
       );
 
@@ -40,6 +47,7 @@ class CartItem {
     name: name,
     price: price,
     image: image,
+    imageBase64: imageBase64,
     quantity: quantity ?? this.quantity,
   );
 

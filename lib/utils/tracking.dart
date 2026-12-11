@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:latlong2/latlong.dart';
 
+import '../models/order_model.dart';
+
 import 'app_constants.dart';
 import 'app_strings.dart';
 
@@ -19,13 +21,31 @@ class Tracking {
   static int elapsedMins(DateTime orderedAt, DateTime now) =>
       math.max(0, now.difference(orderedAt).inMinutes);
 
-  /// 0 received (0–1 min) · 1 preparing (2–9) · 2 picked up (10–16) ·
-  /// 3 arriving soon (17+).
-  static int currentStep(int elapsedMins) {
-    if (elapsedMins >= AppConstants.stepArrivingFromMin) return stepArriving;
-    if (elapsedMins >= AppConstants.stepPickedUpFromMin) return stepPickedUp;
-    if (elapsedMins >= AppConstants.stepPreparingFromMin) return stepPreparing;
-    return stepReceived;
+  /// Timeline step from the order status:
+  /// - new (and cancelled) → 0 received;
+  /// - processing → 1 preparing, then 2 picked up / 3 arriving soon after
+  ///   [AppConstants.stepPickedUpAfterProcessingMin] /
+  ///   [AppConstants.stepArrivingAfterProcessingMin] minutes since
+  ///   [statusUpdatedAt] (null = just changed);
+  /// - delivered → [stepCount]: every step done.
+  static int stepFor(String status, DateTime? statusUpdatedAt, DateTime now) {
+    switch (status) {
+      case OrderStatus.delivered:
+        return stepCount;
+      case OrderStatus.processing:
+        final mins = statusUpdatedAt == null
+            ? 0
+            : elapsedMins(statusUpdatedAt, now);
+        if (mins >= AppConstants.stepArrivingAfterProcessingMin) {
+          return stepArriving;
+        }
+        if (mins >= AppConstants.stepPickedUpAfterProcessingMin) {
+          return stepPickedUp;
+        }
+        return stepPreparing;
+      default:
+        return stepReceived;
+    }
   }
 
   /// max(0, expected − elapsed).

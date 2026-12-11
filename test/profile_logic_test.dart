@@ -11,7 +11,7 @@ import 'package:smart_canteen/models/cart_item_model.dart';
 import 'package:smart_canteen/models/order_model.dart';
 import 'package:smart_canteen/models/payment_models.dart';
 import 'package:smart_canteen/models/user_model.dart';
-import 'package:smart_canteen/services/catalog_service.dart';
+import 'package:smart_canteen/data/demo_cart.dart';
 import 'package:smart_canteen/services/photo_service.dart';
 import 'package:smart_canteen/utils/app_strings.dart';
 import 'package:smart_canteen/utils/formatters.dart';
@@ -23,7 +23,7 @@ import 'helpers/fakes.dart';
 OrderModel _order(int id, DateTime? createdAt, {int mins = 20}) {
   final order = OrderModel.fromCart(
     orderId: id,
-    cartItems: CatalogService.demoCartItems(),
+    cartItems: DemoCart.items(),
     deliveryCharges: 100,
     address: 'A',
     instructions: 'I',
@@ -40,39 +40,55 @@ void main() {
   group('Ongoing / History split', () {
     final created = DateTime(2026, 11, 26, 12);
 
-    test('ongoing while now < createdAt + expectedDeliveryMins', () {
+    test('a new order is ongoing; status decides, not time', () {
       final order = _order(1, created);
-      expect(order.expectedAt, DateTime(2026, 11, 26, 12, 20));
-      expect(order.isOngoing(created), isTrue);
-      expect(order.isOngoing(DateTime(2026, 11, 26, 12, 19, 59)), isTrue);
-      // Exactly at the due time it is history.
-      expect(order.isOngoing(DateTime(2026, 11, 26, 12, 20)), isFalse);
-      expect(order.isOngoing(DateTime(2026, 11, 27)), isFalse);
+      expect(order.status, OrderStatus.newOrder);
+      expect(order.isOngoing, isTrue);
+      // Long past the expected time it is still ongoing until an admin
+      // changes the status.
+      expect(_order(1, DateTime(2020)).isOngoing, isTrue);
+      expect(order.copyWith(status: OrderStatus.processing).isOngoing, isTrue);
+      expect(order.copyWith(status: OrderStatus.delivered).isOngoing, isFalse);
+      expect(order.copyWith(status: OrderStatus.cancelled).isOngoing, isFalse);
     });
 
-    test('a pending (null) createdAt counts as ongoing', () {
-      expect(_order(1, null).isOngoing(DateTime(2030)), isTrue);
+    test('status parse: missing (old orders) / unknown → delivered', () {
+      expect(OrderStatus.parse(null), OrderStatus.delivered);
+      expect(OrderStatus.parse('shipped'), OrderStatus.delivered);
+      expect(OrderStatus.parse('processing'), OrderStatus.processing);
+      final old = OrderModel.fromMap(const {'orderId': 7});
+      expect(old.status, OrderStatus.delivered);
     });
 
-    test('custom expectedDeliveryMins', () {
-      final order = _order(1, created, mins: 45);
-      expect(order.isOngoing(DateTime(2026, 11, 26, 12, 44)), isTrue);
-      expect(order.isOngoing(DateTime(2026, 11, 26, 12, 45)), isFalse);
+    test('toMap writes status + statusUpdatedAt, round trip', () {
+      final at = DateTime(2026, 11, 26, 12, 5);
+      final order = _order(
+        1,
+        created,
+      ).copyWith(status: OrderStatus.processing, statusUpdatedAt: at);
+      final map = order.toMap();
+      expect(map['status'], OrderStatus.processing);
+      final back = OrderModel.fromMap(map, userId: 'u1');
+      expect(back.status, OrderStatus.processing);
+      expect(back.statusUpdatedAt, at);
+      expect(back.userId, 'u1');
+      // A just-placed order: status new + server timestamp.
+      expect(_order(2, null).toMap()['status'], OrderStatus.newOrder);
+      expect(_order(2, null).toMap()['statusUpdatedAt'], isA<FieldValue>());
     });
 
-    test('split keeps newest-first order inside each list', () {
-      final now = DateTime(2026, 11, 26, 12, 30);
+    test('split by status keeps newest-first order inside each list', () {
       final orders = [
-        _order(5, DateTime(2026, 11, 26, 12, 25)), // ongoing
-        _order(4, DateTime(2026, 11, 26, 12, 15)), // ongoing
-        _order(3, DateTime(2026, 11, 26, 12, 10)), // history (due 12:30)
-        _order(2, DateTime(2026, 11, 25)), // history
-        _order(1, null), // pending → ongoing
+        _order(5, created),
+        _order(4, created).copyWith(status: OrderStatus.delivered),
+        _order(3, created).copyWith(status: OrderStatus.processing),
+        _order(2, created).copyWith(status: OrderStatus.cancelled),
+        _order(1, null),
       ];
-      final split = OrderModel.split(orders, now);
-      expect(split.ongoing.map((o) => o.orderId), [5, 4, 1]);
-      expect(split.history.map((o) => o.orderId), [3, 2]);
-      expect(OrderModel.split(const [], now).ongoing, isEmpty);
+      final split = OrderModel.split(orders);
+      expect(split.ongoing.map((o) => o.orderId), [5, 3, 1]);
+      expect(split.history.map((o) => o.orderId), [4, 2]);
+      expect(OrderModel.split(const []).ongoing, isEmpty);
     });
   });
 
@@ -129,6 +145,11 @@ void main() {
         // never writes courierLat / courierLng (future rider app does).
         'deliveryLat',
         'deliveryLng',
+        'status',
+        'statusUpdatedAt',
+        // Admin Order Summary customer line (task 24).
+        'customerName',
+        'customerPhone',
       });
       expect(map['deliveryLat'], isNull);
       expect(map.containsKey('courierLat'), isFalse);
@@ -170,9 +191,7 @@ void main() {
     });
 
     test('OrderController.buildOrder uses cart, address, instructions', () {
-      final cart = Get.put(
-        CartController(initialItems: CatalogService.demoCartItems()),
-      );
+      final cart = Get.put(CartController(initialItems: DemoCart.items()));
       final order = OrderController(
         cart,
         FakeAuthService(),

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/category_model.dart';
+import 'app_image.dart';
 import '../utils/app_sizes.dart';
 import '../utils/app_text_styles.dart';
 
@@ -22,11 +23,12 @@ class CategoryItem extends StatelessWidget {
         height: AppSizes.categoryItemHeight,
         child: Column(
           children: [
-            Image.asset(
-              category.image,
+            AppImage(
+              imageBase64: category.imageBase64,
+              imageAsset: category.imageAsset,
               width: AppSizes.categoryImageSize,
               height: AppSizes.categoryImageSize,
-              fit: BoxFit.contain,
+              radius: AppSizes.categoryCardRadius,
             ),
             const SizedBox(height: AppSizes.categoryImageToLabel),
             SizedBox(

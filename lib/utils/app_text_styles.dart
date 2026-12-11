@@ -232,6 +232,27 @@ class AppTextStyles {
     decorationColor: AppColors.primary,
   );
 
+  // ───────────────────────── Sign Up account-type toggle ─────────────────────────
+
+  /// Selected segment: Poppins 500, 14, white (on #008C8C). Line height
+  /// not in the spec: 1.5 like the other Poppins styles.
+  static const TextStyle toggleSelected = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontToggle,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+
+  /// Unselected segment: Poppins 400, 14, #090909.
+  static const TextStyle toggleUnselected = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontToggle,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+
   // ───────────────────────── Category Products sheet ─────────────────────────
 
   /// Sen (assets/fonts/Sen-Variable.ttf, wght axis 400–800), sheet price
@@ -805,5 +826,539 @@ class AppTextStyles {
     fontWeight: FontWeight.w400,
     fontVariations: _sen400,
     color: AppColors.trackGrey,
+  );
+
+  // ───────────────────────── Order status ─────────────────────────
+
+  /// "Cancelled" on a Profile History card: Poppins 500 10 #F04C3B.
+  static const TextStyle cancelledLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontCancelledLabel,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.cancelled,
+  );
+
+  // ───────────────────────── Admin ─────────────────────────
+
+  /// University name in the Dashboard header: Poppins 500 12 #008C8C, 1.4.
+  static const TextStyle adminUniversityName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminName,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.adminNameLineHeight,
+    color: AppColors.primary,
+  );
+
+  /// Stat card label: Poppins 400 12 #090909 (2 lines).
+  static const TextStyle statLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontStatLabel,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+
+  /// Stat card number: Poppins 600 28 #008C8C.
+  static const TextStyle statValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontStatValue,
+    fontWeight: FontWeight.w600,
+    height: AppSizes.statValueLineHeight,
+    color: AppColors.primary,
+  );
+
+  /// New order card row 1: "Order ID " Poppins 400 14 #090909 + "#id"
+  /// #F5B800.
+  static const TextStyle adminOrderIdLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminOrderId,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle adminOrderIdValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminOrderId,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.accent,
+  );
+
+  /// Order time "h:mm a": Poppins 400 11 #9AA0A6.
+  static const TextStyle adminOrderTime = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminOrderTime,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+
+  /// "Cancel" (outlined red) / "View Order" (filled teal): Poppins 500 11.
+  static const TextStyle adminCancelButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminCardButton,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.cancelled,
+  );
+  static const TextStyle adminViewButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminCardButton,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+
+  /// Drawer: canteen name Poppins 500 16 white, city 400 11 white 80%,
+  /// items / Log Out 400 16 white.
+  static const TextStyle drawerTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontDrawerTitle,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+  static const TextStyle drawerSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontDrawerSubtitle,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.drawerSubtitle,
+  );
+  static const TextStyle drawerItem = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontDrawerItem,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+
+  // ───────── Admin Categories / menu ─────────
+
+  /// Admin category card: name Poppins 400 10, count + "Items" 400 14.
+  static const TextStyle adminCategoryName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminCatName,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle adminCategoryCount = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminCatCount,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+
+  /// "Adding New Category" title 400 12 and Save 500 12 white.
+  static const TextStyle categoryDialogTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontCategoryDialogTitle,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle categoryDialogButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontCategoryDialogButton,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+
+  /// Add New Menu: subtitle / labels / photo text 400 10 #9AA0A6, hints
+  /// 400 11 #9AA0A6, Delete Item 500 14 #F04C3B.
+  static const TextStyle menuSubtitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontMenuSubtitle,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle menuLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontMenuLabel,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle menuHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontMenuHint,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle menuInput = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontMenuHint,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle photoLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontPhotoLabel,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle changeChip = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontChangeChip,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle deleteItem = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontDeleteItem,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.deleteText,
+  );
+
+  /// Discounted product: old price Poppins 400 11 #9AA0A6, struck through.
+  static const TextStyle oldPrice = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontOldPrice,
+    fontWeight: FontWeight.w400,
+    height: 1.0,
+    color: AppColors.hint,
+    decoration: TextDecoration.lineThrough,
+    decorationColor: AppColors.hint,
+  );
+
+  // ───────── Admin Orders / Order Summary / Deals ─────────
+
+  static const TextStyle statusBadge = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontStatusBadge,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+
+  /// Orders card small text: Poppins 400 11 grey labels / dark values.
+  static const TextStyle ordersCardLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminOrderSmall,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle ordersCardValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAdminOrderSmall,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle viewDetails = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontViewDetails,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.deliveredGreen,
+  );
+
+  /// Admin Order Summary: card / instructions titles 500 14; their text
+  /// 400 13 grey, line height 1.5.
+  static const TextStyle aosTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAosCardTitle,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle aosText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAosCardText,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+
+  /// Deal card: title 500 14, items 400 11 grey.
+  static const TextStyle dealTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontDealTitle,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle dealItems = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontDealItems,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+
+  /// Home deal card: title 500 13, items 400 10 grey.
+  static const TextStyle homeDealTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontHomeDealTitle,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle homeDealItems = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontHomeDealItems,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+
+  /// Item picker sheet: "Done" (Poppins 500 14 teal); group headers use
+  /// [aosTitle], rows [categoryLabel].
+  static const TextStyle pickerDone = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontStButton,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.primary,
+  );
+
+  // ───────── Dashboard small stat cards / Running Orders sheet ─────────
+  static const TextStyle smallStatNumber = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontSmallStatNumber,
+    fontWeight: FontWeight.w700,
+    height: AppSizes.smallStatNumberLineHeight,
+    color: AppColors.adminDark,
+  );
+  static const TextStyle smallStatLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontSmallStatLabel,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    letterSpacing: AppSizes.smallStatLabelSpacing,
+    color: AppColors.hint,
+  );
+  static const TextStyle ordersSheetTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontOrdersSheetTitle,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.adminDark,
+  );
+  static const TextStyle ordersSheetCategory = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontOrdersSheetText,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.primary,
+  );
+  static const TextStyle ordersSheetName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontOrdersSheetText,
+    fontWeight: FontWeight.w600,
+    height: AppSizes.lineHeight,
+    color: AppColors.adminDark,
+  );
+  static const TextStyle ordersSheetId = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontOrdersSheetText,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle ordersSheetTotal = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontOrdersSheetTotal,
+    fontWeight: FontWeight.w600,
+    height: AppSizes.lineHeight,
+    color: AppColors.adminDark,
+  );
+  static const TextStyle ordersSheetButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontOrdersSheetButton,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+  static const TextStyle ordersSheetCancel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontOrdersSheetButton,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.statusCancelled,
+  );
+
+  // ───────── Notifications ─────────
+  static const TextStyle notifTabActive = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontNotifText,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.primary,
+  );
+  static const TextStyle notifTabInactive = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontNotifText,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle notifName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontNotifText,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.adminDark,
+  );
+  static const TextStyle notifAction = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontNotifText,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle notifTime = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontNotifTime,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+
+  // ───────── Reviews ─────────
+  static const TextStyle reviewDate = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontReviewDate,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle reviewTitle = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontReviewTitle,
+    fontWeight: FontWeight.w600,
+    height: AppSizes.lineHeight,
+    color: AppColors.adminDark,
+  );
+  static const TextStyle reviewText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontReviewText,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.reviewText,
+  );
+
+  /// Dashboard seeding banner: Poppins 400 12 white (assumed).
+  static const TextStyle seedBanner = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontSeedBanner,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+
+  // ───────── Admin Profile (Figma "Supplier profile") ─────────
+  static const TextStyle apBusinessName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontApBusinessName,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.businessBlue,
+  );
+  static const TextStyle apRating = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontApRating,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+
+  /// Email / phone: Lato 400 11 #090909.
+  static const TextStyle apContact = TextStyle(
+    fontFamily: latoFontFamily,
+    fontSize: AppSizes.fontApContact,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.apLatoLineHeight,
+    color: AppColors.text,
+  );
+
+  /// Address: Lato 400 10 #9AA0A6.
+  static const TextStyle apAddress = TextStyle(
+    fontFamily: latoFontFamily,
+    fontSize: AppSizes.fontApAddress,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.apLatoLineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle apReviewText = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontApReviewText,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle apReviewName = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontApReviewName,
+    fontWeight: FontWeight.w600,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle apReviewRating = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontApReviewRating,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle apReviewDate = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontApReviewDate,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.reviewText,
+  );
+
+  // ───────── Admin Edit Profile ─────────
+  /// Field label: Poppins 400 10 #9AA0A6 in a 13px box.
+  static const TextStyle aepLabel = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAepLabel,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.aepLabelLineHeight,
+    color: AppColors.hint,
+  );
+  static const TextStyle aepHint = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAepField,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
+  );
+
+  /// Typed text (assumed: as the hint but #090909).
+  static const TextStyle aepInput = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAepField,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.text,
+  );
+  static const TextStyle aepButton = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAepButton,
+    fontWeight: FontWeight.w500,
+    height: AppSizes.lineHeight,
+    color: AppColors.white,
+  );
+
+  /// Admin Order Summary "Order Status" value: Poppins 400 12 #9AA0A6.
+  static const TextStyle aosStatusValue = TextStyle(
+    fontFamily: fontFamily,
+    fontSize: AppSizes.fontAosStatusValue,
+    fontWeight: FontWeight.w400,
+    height: AppSizes.lineHeight,
+    color: AppColors.hint,
   );
 }

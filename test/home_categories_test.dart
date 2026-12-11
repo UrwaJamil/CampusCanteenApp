@@ -225,11 +225,12 @@ void main() {
     useScreen(tester, figmaFrame);
     registerFakeAuth();
     await _pump(tester, AppRoutes.categories);
-    expect(find.byType(CategoryCard), findsNWidgets(8));
+    // The 7 seeded Firestore categories (no more Figma repeats).
+    expect(find.byType(CategoryCard), findsNWidgets(7));
 
     await tester.enterText(find.byType(TextField), 'PIZ');
     await tester.pumpAndSettle();
-    expect(find.byType(CategoryCard), findsNWidgets(3));
+    expect(find.byType(CategoryCard), findsNWidgets(1));
 
     await tester.enterText(find.byType(TextField), 'xyz');
     await tester.pumpAndSettle();

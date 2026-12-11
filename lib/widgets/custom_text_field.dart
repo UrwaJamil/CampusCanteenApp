@@ -50,7 +50,18 @@ class CustomTextField extends StatefulWidget {
     this.borderColor = AppColors.fieldBorder,
     this.eyeAsset,
     this.eyeSize = AppSizes.passwordIconSize,
+    this.hintStyle = AppTextStyles.fieldHint,
+    this.inputStyle = AppTextStyles.fieldInput,
+    this.maxLines = 1,
   });
+
+  /// Hint / typed text styles (Add New Menu: 11px `menuHint` / `menuInput`).
+  final TextStyle hintStyle;
+  final TextStyle inputStyle;
+
+  /// > 1: a fixed-height multi-line box ([fieldHeight] tall, [maxLines]
+  /// lines, text from the top), e.g. the admin Edit Profile Address (82).
+  final int maxLines;
 
   /// Field box (defaults: 48 high, radius 8, #9AA0A6 border). Password
   /// Manager: 44 / 6 / #E0E0E0. The text stays vertically centred.
@@ -125,6 +136,17 @@ class _CustomTextFieldState extends State<CustomTextField> {
     gapPadding: 0,
   );
 
+  /// Tallest text line box (font size x line height) of input and hint:
+  /// 18 for the default 12px styles, 16.5 for the 11px menu styles (text
+  /// layout rounds it up to whole pixels, hence the ceil below).
+  double get _lineBox {
+    double box(TextStyle s) =>
+        (s.fontSize ?? AppSizes.fontInput) * (s.height ?? AppSizes.lineHeight);
+    final input = box(widget.inputStyle);
+    final hint = box(widget.hintStyle);
+    return input > hint ? input : hint;
+  }
+
   @override
   Widget build(BuildContext context) {
     final field = TextFormField(
@@ -138,16 +160,19 @@ class _CustomTextFieldState extends State<CustomTextField> {
       onFieldSubmitted: widget.onFieldSubmitted,
       inputFormatters: widget.inputFormatters,
       obscureText: _obscure || widget.hideText,
+      minLines: widget.maxLines > 1 ? widget.maxLines : null,
+      maxLines: widget.maxLines,
       enabled: !widget.readOnly,
       enableSuggestions: !(widget.isPassword || widget.hideText),
       autocorrect: !(widget.isPassword || widget.hideText),
+      // Read-only (phone): the field's own input style, greyed.
       style: widget.readOnly
-          ? AppTextStyles.readOnlyInput
-          : AppTextStyles.fieldInput,
+          ? widget.inputStyle.copyWith(color: AppTextStyles.readOnlyInput.color)
+          : widget.inputStyle,
       cursorColor: AppColors.primary,
       decoration: InputDecoration(
         hintText: widget.hint,
-        hintStyle: AppTextStyles.fieldHint,
+        hintStyle: widget.hintStyle,
         errorStyle: AppTextStyles.fieldError,
         filled: true,
         fillColor: AppColors.white,
@@ -155,7 +180,9 @@ class _CustomTextFieldState extends State<CustomTextField> {
         // 18px text line box centred in the field (48 → 15, 44 → 13).
         contentPadding: EdgeInsets.symmetric(
           horizontal: AppSizes.fieldPaddingH,
-          vertical: (widget.fieldHeight - AppSizes.fieldTextLineBox) / 2,
+          vertical:
+              (widget.fieldHeight - widget.maxLines * _lineBox.ceilToDouble()) /
+              2,
         ),
         border: _border(widget.borderColor),
         enabledBorder: _border(widget.borderColor),

@@ -8,13 +8,14 @@ import '../utils/app_text_styles.dart';
 /// One row of an [ActionSheet].
 class SheetAction {
   const SheetAction({
-    required this.icon,
+    this.icon,
     required this.label,
     required this.onTap,
     this.destructive = false,
   });
 
-  final IconData icon;
+  /// Leading icon; null = text only (e.g. the category picker).
+  final IconData? icon;
   final String label;
   final VoidCallback onTap;
 
@@ -42,47 +43,54 @@ class ActionSheet extends StatelessWidget {
       ),
       child: SafeArea(
         top: false,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSizes.sheetPaddingV),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              for (final action in actions)
-                InkWell(
-                  onTap: () {
-                    Get.back();
-                    action.onTap();
-                  },
-                  child: SizedBox(
-                    height: AppSizes.sheetRowHeight,
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: AppSizes.homePaddingH,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            action.icon,
-                            size: AppSizes.sheetIconSize,
-                            color: action.destructive
-                                ? AppColors.error
-                                : AppColors.text,
-                          ),
-                          const SizedBox(width: AppSizes.homePaddingH),
-                          Expanded(
-                            child: Text(
-                              action.label,
-                              style: action.destructive
-                                  ? AppTextStyles.sheetActionDestructive
-                                  : AppTextStyles.sheetAction,
+        // Scrolls when there are more rows than fit (category picker).
+        child: SingleChildScrollView(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(
+              vertical: AppSizes.sheetPaddingV,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                for (final action in actions)
+                  InkWell(
+                    onTap: () {
+                      Get.back();
+                      action.onTap();
+                    },
+                    child: SizedBox(
+                      height: AppSizes.sheetRowHeight,
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: AppSizes.homePaddingH,
+                        ),
+                        child: Row(
+                          children: [
+                            if (action.icon != null) ...[
+                              Icon(
+                                action.icon,
+                                size: AppSizes.sheetIconSize,
+                                color: action.destructive
+                                    ? AppColors.error
+                                    : AppColors.text,
+                              ),
+                              const SizedBox(width: AppSizes.homePaddingH),
+                            ],
+                            Expanded(
+                              child: Text(
+                                action.label,
+                                style: action.destructive
+                                    ? AppTextStyles.sheetActionDestructive
+                                    : AppTextStyles.sheetAction,
+                              ),
                             ),
-                          ),
-                        ],
+                          ],
+                        ),
                       ),
                     ),
                   ),
-                ),
-            ],
+              ],
+            ),
           ),
         ),
       ),

@@ -7,7 +7,8 @@ import 'package:smart_canteen/app/routes/category_products_route.dart';
 import 'package:smart_canteen/controllers/category_products_controller.dart';
 import 'package:smart_canteen/main.dart';
 import 'package:smart_canteen/models/product_model.dart';
-import 'package:smart_canteen/services/catalog_service.dart';
+import 'package:smart_canteen/data/seed_data.dart';
+import 'package:smart_canteen/controllers/home_controller.dart';
 import 'package:smart_canteen/utils/app_assets.dart';
 import 'package:smart_canteen/utils/app_strings.dart';
 import 'package:smart_canteen/views/categories/categories_view.dart';
@@ -47,68 +48,84 @@ void main() {
   tearDown(Get.reset);
 
   group('CategoryProductsRoute arguments', () {
-    test('plain String without a product, map with one', () {
-      expect(CategoryProductsRoute.argumentsFor('Pizza'), 'Pizza');
+    test('map with id + name, product only when given', () {
+      expect(CategoryProductsRoute.argumentsFor('pizza', 'Pizza'), {
+        'categoryId': 'pizza',
+        'category': 'Pizza',
+      });
       expect(
         CategoryProductsRoute.argumentsFor(
+          'pizza',
           'Pizza',
-          selectedProductId: 'peri-peri-pizza-small-1',
+          selectedProductId: 'seed_pizza_2',
         ),
-        {'category': 'Pizza', 'selectedProductId': 'peri-peri-pizza-small-1'},
+        {
+          'categoryId': 'pizza',
+          'category': 'Pizza',
+          'selectedProductId': 'seed_pizza_2',
+        },
       );
     });
 
-    test('parse: String, map, anything else', () {
+    test('parse: legacy String, map, anything else', () {
       expect(CategoryProductsRoute.parse('Pizza'), (
+        categoryId: '',
         category: 'Pizza',
         selectedProductId: null,
       ));
       expect(
         CategoryProductsRoute.parse({
+          'categoryId': 'burger',
           'category': 'Burger',
           'selectedProductId': 'x',
         }),
-        (category: 'Burger', selectedProductId: 'x'),
+        (categoryId: 'burger', category: 'Burger', selectedProductId: 'x'),
       );
-      expect(CategoryProductsRoute.parse({'category': 'Rolls'}), (
-        category: 'Rolls',
-        selectedProductId: null,
-      ));
       expect(CategoryProductsRoute.parse(null), (
+        categoryId: '',
         category: '',
         selectedProductId: null,
       ));
       expect(CategoryProductsRoute.parse(42), (
+        categoryId: '',
         category: '',
         selectedProductId: null,
       ));
     });
 
-    test('popular products: category "Pizza" and ids found in Pizza', () {
-      final catalog = CatalogService();
-      final pizzaIds = catalog.productsFor(AppStrings.pizza).map((p) => p.id);
-      for (final p in catalog.popularProducts()) {
-        expect(p.category, AppStrings.pizza);
-        expect(pizzaIds, contains(p.id));
+    test('seeded popular products are the 4 pizzas', () {
+      final products = SeedData.fullMenuProducts(DateTime(2026));
+      final popular = HomeController.pickPopular(products);
+      expect(popular, hasLength(4));
+      for (final p in popular) {
+        expect(p.categoryId, 'pizza');
+        expect(p.categoryName, AppStrings.pizza);
       }
-      expect(
-        catalog
-            .productsFor('burger')
-            .every((p) => p.category == AppStrings.burger),
-        isTrue,
-      );
+      expect(popular.map((p) => p.id), SeedData.pizzaIds);
     });
 
-    test('ProductModel category map round trip', () {
+    test('ProductModel map round trip', () {
       const p = ProductModel(
         id: 'a',
         name: 'A',
         price: 1,
-        image: 'i',
-        category: 'Pizza',
+        categoryId: 'pizza',
+        categoryName: 'Pizza',
+        imageAsset: 'i',
+        discount: 50,
+        isAvailable: false,
       );
-      expect(ProductModel.fromMap(p.toMap()).category, 'Pizza');
-      expect(ProductModel.fromMap(const {}).category, '');
+      final back = ProductModel.fromMap(p.toMap(), id: 'a');
+      expect(back.categoryId, 'pizza');
+      expect(back.categoryName, 'Pizza');
+      expect(back.imageAsset, 'i');
+      expect(back.imageBase64, isNull);
+      expect(back.discount, 50);
+      expect(back.isAvailable, isFalse);
+      final empty = ProductModel.fromMap(const {});
+      expect(empty.categoryId, '');
+      expect(empty.discount, 0);
+      expect(empty.isAvailable, isTrue);
     });
   });
 

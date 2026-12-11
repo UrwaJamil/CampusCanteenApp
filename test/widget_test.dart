@@ -5,6 +5,7 @@ import 'package:get/get.dart';
 import 'package:smart_canteen/app/routes/app_routes.dart';
 import 'package:smart_canteen/main.dart';
 import 'package:smart_canteen/utils/app_colors.dart';
+import 'package:smart_canteen/utils/app_sizes.dart';
 import 'package:smart_canteen/utils/app_strings.dart';
 import 'package:smart_canteen/utils/app_text_styles.dart';
 import 'package:smart_canteen/views/sign_in/sign_in_view.dart';
@@ -98,17 +99,26 @@ void main() {
     expect(find.byType(SignUpView), findsOneWidget);
 
     final fields = find.byType(TextField);
+    // Figma tops; everything under the account-type toggle (not in the
+    // frame) sits AppSizes.signUpToggleShift (25) lower.
+    const s = AppSizes.signUpToggleShift;
+    expect(s, 25);
     // Order: Full Name, Phone, Address, City, State, Zip, Country, Password.
     const expectedTops = [162.0, 247, 332, 388, 388, 444, 444, 530];
     for (var i = 0; i < expectedTops.length; i++) {
-      expect(_top(tester, fields.at(i)), expectedTops[i], reason: 'field $i');
+      expect(
+        _top(tester, fields.at(i)),
+        expectedTops[i] + s,
+        reason: 'field $i',
+      );
     }
     expect(_top(tester, find.text(AppStrings.signUp).first), 60);
-    expect(_top(tester, find.text(AppStrings.fullNameLabel)), 139);
-    expect(_top(tester, find.text(AppStrings.phoneLabel)), 224);
-    expect(_top(tester, find.text(AppStrings.addressLabel)), 309);
-    expect(_top(tester, find.text(AppStrings.passwordLabel)), 507);
-    expect(_top(tester, find.byType(CustomButton)), 634);
+    expect(_top(tester, find.text(AppStrings.fullNameLabel)), 139 + s);
+    expect(_top(tester, find.text(AppStrings.phoneLabel)), 224 + s);
+    expect(_top(tester, find.text(AppStrings.addressLabel)), 309 + s);
+    expect(_top(tester, find.text(AppStrings.passwordLabel)), 507 + s);
+    expect(_top(tester, find.byType(CustomButton)), 634 + s);
+    // The footer stays at Figma 733 (no scrolling on the Figma frame).
     expect(_top(tester, find.byType(AuthFooterText)), 733);
 
     // Half fields: 16px gap, equal widths.

@@ -110,6 +110,8 @@ class OrderController extends GetxController {
     try {
       final user = await _auth.getUserData(uid);
       if (user == null) return;
+      _customerName = user.fullName;
+      _customerPhone = user.phone;
       _payment.preselectDefault(user.defaultPaymentMethod);
       if (addressController.text.trim().isNotEmpty) return;
       addressController.text = formatAddress(user);
@@ -147,6 +149,10 @@ class OrderController extends GetxController {
 
   // ───────── Payment ─────────
 
+  /// Saved with the order for the admin Order Summary (from the profile).
+  String _customerName = '';
+  String _customerPhone = '';
+
   /// True while the order is being saved (Pay & Confirm shows a spinner).
   final isPlacing = false.obs;
 
@@ -159,6 +165,8 @@ class OrderController extends GetxController {
     address: addressController.text.trim(),
     instructions: instructionsController.text.trim(),
     paymentMethod: method.name,
+    customerName: _customerName,
+    customerPhone: _customerPhone,
   );
 
   /// Payment Methods "Pay & Confirm": needs a selected method; then SAVES

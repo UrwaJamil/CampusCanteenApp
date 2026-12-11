@@ -21,6 +21,7 @@ class BackTitleBar extends StatelessWidget {
     this.centerTitle = true,
     this.titleStyle = AppTextStyles.sectionTitle,
     this.titleGap = AppSizes.adTitleGap,
+    this.trailing,
   });
 
   final String title;
@@ -29,6 +30,11 @@ class BackTitleBar extends StatelessWidget {
   final bool centerTitle;
   final TextStyle titleStyle;
   final double titleGap;
+
+  /// Optional widget at the right edge (centred mode only), e.g. the admin
+  /// "+" [SquareIconButton]. Should be [buttonSize] wide so the title stays
+  /// centred.
+  final Widget? trailing;
 
   @override
   Widget build(BuildContext context) {
@@ -48,6 +54,8 @@ class BackTitleBar extends StatelessWidget {
               alignment: Alignment.center,
               children: [
                 Align(alignment: Alignment.centerLeft, child: button),
+                if (trailing != null)
+                  Align(alignment: Alignment.centerRight, child: trailing),
                 Padding(
                   padding: EdgeInsets.symmetric(
                     horizontal: buttonSize + AppSizes.topBarTitleMinGap,

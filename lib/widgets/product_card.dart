@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
 
 import '../models/product_model.dart';
-import '../utils/app_assets.dart';
+import 'app_image.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_sizes.dart';
-import '../utils/app_strings.dart';
 import '../utils/app_text_styles.dart';
-import 'app_icon.dart';
+import 'circle_buttons.dart';
+import 'discount_price.dart';
 
 /// Popular product card: white, radius 8, soft shadow, 8px padding.
 /// Image 138 high (fills width, contain) → name (Prompt 12, 2 lines, 36 box)
@@ -14,15 +14,31 @@ import 'app_icon.dart';
 /// Fixed height [AppSizes.productCardHeight]; use it as the grid's
 /// mainAxisExtent.
 ///
+/// Discount: when [ProductModel.hasDiscount] the price row shows the final
+/// price (Prompt 500 16 teal) and the old price struck through (Poppins 400
+/// 11 #9AA0A6) [AppSizes.oldPriceGap] after it.
+///
+/// [onEdit] (admin): replaces the teal "+" with greenEdit.png (14) in a 28
+/// #CDE9E9 circle.
+///
 /// [onTap]: whole-card tap with an InkWell ripple clipped to radius 8 (the
 /// white fill lives on the Material so the ripple paints on it; the shadow
 /// stays on the outer box). The "+" button handles its own tap ([onAdd]).
 class ProductCard extends StatelessWidget {
-  const ProductCard({super.key, required this.product, this.onAdd, this.onTap});
+  const ProductCard({
+    super.key,
+    required this.product,
+    this.onAdd,
+    this.onTap,
+    this.onEdit,
+  });
 
   final ProductModel product;
   final VoidCallback? onAdd;
   final VoidCallback? onTap;
+
+  /// Admin: shows the edit circle instead of "+" (and [onAdd] is unused).
+  final VoidCallback? onEdit;
 
   @override
   Widget build(BuildContext context) {
@@ -62,7 +78,11 @@ class ProductCard extends StatelessWidget {
           borderRadius: BorderRadius.circular(AppSizes.productImageRadius),
           child: SizedBox(
             height: AppSizes.productImageHeight,
-            child: Image.asset(product.image, fit: BoxFit.contain),
+            child: AppImage(
+              imageBase64: product.imageBase64,
+              imageAsset: product.imageAsset,
+              width: double.infinity,
+            ),
           ),
         ),
         const SizedBox(height: AppSizes.productImageToName),
@@ -79,42 +99,18 @@ class ProductCard extends StatelessWidget {
         Row(
           children: [
             Expanded(
-              child: Text(
-                AppStrings.price(product.price),
-                style: AppTextStyles.productPrice,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
+              child: DiscountPrice(
+                finalPrice: product.finalPrice,
+                oldPrice: product.hasDiscount ? product.price : null,
               ),
             ),
-            _AddButton(onTap: onAdd),
+            if (onEdit != null)
+              EditCircleButton(onTap: onEdit!)
+            else
+              AddCircleButton(onTap: onAdd),
           ],
         ),
       ],
-    );
-  }
-}
-
-/// 28 x 28 teal circle with the white plus.png (14 x 14) centred.
-class _AddButton extends StatelessWidget {
-  const _AddButton({this.onTap});
-
-  final VoidCallback? onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return GestureDetector(
-      onTap: onTap,
-      child: Container(
-        width: AppSizes.addButtonSize,
-        height: AppSizes.addButtonSize,
-        decoration: const BoxDecoration(
-          color: AppColors.primary,
-          shape: BoxShape.circle,
-        ),
-        alignment: Alignment.center,
-        // plus.png is already white: no tint.
-        child: const AppIcon(AppAssets.iconPlus, AppSizes.plusIconSize),
-      ),
     );
   }
 }

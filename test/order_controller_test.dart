@@ -7,7 +7,7 @@ import 'package:smart_canteen/controllers/cart_controller.dart';
 import 'package:smart_canteen/controllers/order_controller.dart';
 import 'package:smart_canteen/controllers/payment_controller.dart';
 import 'package:smart_canteen/models/user_model.dart';
-import 'package:smart_canteen/services/catalog_service.dart';
+import 'package:smart_canteen/data/demo_cart.dart';
 import 'package:smart_canteen/utils/app_constants.dart';
 import 'package:smart_canteen/utils/app_strings.dart';
 
@@ -20,7 +20,7 @@ const _expectedAddress = 'Address Line 1, Lahore, Punjab, 54000, Pakistan';
 Future<OrderController> _order({CartController? cart}) async {
   final controller = Get.put(
     OrderController(
-      cart ?? CartController(initialItems: CatalogService.demoCartItems()),
+      cart ?? CartController(initialItems: DemoCart.items()),
       FakeAuthService(),
       PaymentController(),
       FakeOrderService(),
@@ -57,7 +57,7 @@ void main() {
     });
 
     test('total = sum of line totals + delivery charges', () async {
-      final cart = CartController(initialItems: CatalogService.demoCartItems());
+      final cart = CartController(initialItems: DemoCart.items());
       final order = await _order(cart: cart);
       expect(order.deliveryCharges, AppConstants.deliveryCharges);
       expect(order.itemsTotal, 3000); // 2 x (500 x 3)
@@ -131,9 +131,7 @@ void main() {
     test(
       'continueToPayment with an empty address shows the error only',
       () async {
-        final cart = CartController(
-          initialItems: CatalogService.demoCartItems(),
-        );
+        final cart = CartController(initialItems: DemoCart.items());
         final order = await _order(cart: cart);
         order.addressController.text = '   ';
         expect(order.continueToPayment(), isFalse);
@@ -146,7 +144,7 @@ void main() {
     );
 
     test('placeOrder only empties the cart', () async {
-      final cart = CartController(initialItems: CatalogService.demoCartItems());
+      final cart = CartController(initialItems: DemoCart.items());
       final order = await _order(cart: cart);
       order.placeOrder();
       expect(cart.isEmpty, isTrue);

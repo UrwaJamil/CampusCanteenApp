@@ -2,10 +2,20 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'package:smart_canteen/controllers/cart_controller.dart';
 import 'package:smart_canteen/models/product_model.dart';
-import 'package:smart_canteen/services/catalog_service.dart';
+import 'package:smart_canteen/data/demo_cart.dart';
 
-const _pizza = ProductModel(id: 'p1', name: 'Pizza', price: 500, image: 'x');
-const _burger = ProductModel(id: 'b1', name: 'Burger', price: 450, image: 'y');
+const _pizza = ProductModel(
+  id: 'p1',
+  name: 'Pizza',
+  price: 500,
+  imageAsset: 'x',
+);
+const _burger = ProductModel(
+  id: 'b1',
+  name: 'Burger',
+  price: 450,
+  imageAsset: 'y',
+);
 
 void main() {
   group('CartController', () {
@@ -17,7 +27,7 @@ void main() {
     });
 
     test('temporary seed: 2 x Noodle Ex, Rs 500, qty 3', () {
-      final cart = CartController(initialItems: CatalogService.demoCartItems());
+      final cart = CartController(initialItems: DemoCart.items());
       expect(cart.items.length, 2);
       expect(cart.items.map((i) => i.id).toSet().length, 2);
       expect(cart.totalItems, 6);

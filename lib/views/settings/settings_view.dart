@@ -13,7 +13,11 @@ import '../../widgets/settings_row.dart';
 /// Figma top 53; rows 62 high from Figma top 104 (first row centre 135),
 /// 25 from the sides. No bottom nav.
 class SettingsView extends GetView<SettingsController> {
-  const SettingsView({super.key});
+  const SettingsView({super.key, this.admin = false});
+
+  /// Admin drawer "Setting": only Change Password, Delete Account and Log
+  /// Out (no Payment Method / Address).
+  final bool admin;
 
   @override
   Widget build(BuildContext context) {
@@ -46,23 +50,25 @@ class SettingsView extends GetView<SettingsController> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        SettingsRow(
-                          icon: AppAssets.iconPaymentFile,
-                          label: AppStrings.paymentMethod,
-                          chevron: true,
-                          onTap: controller.openPaymentMethods,
-                        ),
+                        if (!admin)
+                          SettingsRow(
+                            icon: AppAssets.iconPaymentFile,
+                            label: AppStrings.paymentMethod,
+                            chevron: true,
+                            onTap: controller.openPaymentMethods,
+                          ),
                         SettingsRow(
                           icon: AppAssets.iconLock,
                           label: AppStrings.changePassword,
                           chevron: true,
                           onTap: controller.openPasswordManager,
                         ),
-                        SettingsRow(
-                          icon: AppAssets.iconLocation,
-                          label: AppStrings.address,
-                          onTap: controller.openAddress,
-                        ),
+                        if (!admin)
+                          SettingsRow(
+                            icon: AppAssets.iconLocation,
+                            label: AppStrings.address,
+                            onTap: controller.openAddress,
+                          ),
                         SettingsRow(
                           icon: AppAssets.iconDeleteAccount,
                           label: AppStrings.deleteAccount,

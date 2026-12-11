@@ -30,6 +30,9 @@ class AppColors {
   /// Validation errors (not in Figma).
   static const Color error = Color(0xFFD32F2F);
 
+  /// Sign Up account-type toggle border (selected segment = [primary]).
+  static const Color toggleBorder = Color(0xFFE0E0E0);
+
   // ───────── Home / Categories ─────────
   /// Product name on product cards.
   static const Color productName = Color(0xFF292526);
@@ -138,10 +141,71 @@ class AppColors {
   /// Order card soft shadow: black 6%.
   static const Color orderCardShadow = Color(0x0F000000);
 
-  /// Spinner veil over the avatar while the photo saves (assumed).
-  static const Color avatarSavingOverlay = Color(0x66000000);
+  /// AppImage fallback box behind the fastfood icon (assumed).
+  static const Color imagePlaceholder = Color(0xFFEEEEEE);
+
+  /// Cancelled label (Profile history card) and admin "Cancel" button.
+  static const Color cancelled = Color(0xFFF04C3B);
+
+  // ───────── Admin ─────────
+  /// Side drawer gradient: top-left → bottom-right.
+  static const Color drawerGradientStart = Color(0xFF0E8C8C);
+  static const Color drawerGradientEnd = Color(0xFF4DB3B3);
+
+  /// Scrim over the rest of the screen while the drawer is open (black 30%).
+  static const Color drawerScrim = Color(0x4D000000);
+
+  /// Drawer divider above Log Out (white 50%) and city text (white 80%).
+  static const Color drawerDivider = Color(0x80FFFFFF);
+  static const Color drawerSubtitle = Color(0xCCFFFFFF);
+
+  /// Dashboard stat card fill.
+  static const Color statCard = Color(0xFFE6F4F4);
+
+  /// Admin menu button border (#E0E0E0).
+  static const Color adminMenuBorder = Color(0xFFE0E0E0);
 
   /// Payment Successful title / subtitle.
   static const Color successTitle = Color(0xFF181C2E);
   static const Color successSubtitle = Color(0xFFA0A5BA);
+
+  /// Admin Categories card fill.
+  static const Color adminCategoryCard = Color(0xFFEEF6F6);
+
+  /// Product card edit circle (admin).
+  static const Color editButton = Color(0xFFCDE9E9);
+
+  /// "Delete Item" text (same red as the Cancelled label).
+  static const Color deleteText = Color(0xFFF04C3B);
+
+  /// Order status badges (Figma "Orders").
+  static const Color statusNew = Color(0xFF0047CC);
+  static const Color statusProcess = Color(0xFFF5B800);
+  static const Color statusCancelled = Color(0xFFF04C3B);
+  static const Color statusDelivered = Color(0xFF3DA34A);
+
+  /// "View Details" / "Mark as Delivered" green.
+  static const Color deliveredGreen = Color(0xFF3DA34A);
+
+  // ───────── Running Orders / Notifications / Reviews (admin) ─────────
+  /// Figma dark text (#181C2E) of these frames.
+  static const Color adminDark = Color(0xFF181C2E);
+
+  /// Figma grey image placeholder box (#98A8B8).
+  static const Color figmaPlaceholder = Color(0xFF98A8B8);
+
+  /// Bottom sheet scrim: black 40%.
+  static const Color sheetBarrier = Color(0x66000000);
+  static const Color notificationDivider = Color(0xFFF0F0F0);
+  static const Color reviewCard = Color(0xFFF6F8FA);
+  static const Color reviewText = Color(0xFF646982);
+  static const Color star = Color(0xFFF5B800);
+
+  // ───────── Admin Profile / Edit Profile (Figma "Supplier profile") ─────────
+  /// Business name (Profile) and the Update button (Edit Profile).
+  static const Color businessBlue = Color(0xFF0052CC);
+
+  /// Edit Profile camera badge glyph.
+  static const Color cameraBadgeIcon = Color(0xFF3B4A8C);
+  static const Color unreadDot = Color(0xFFF04C3B);
 }

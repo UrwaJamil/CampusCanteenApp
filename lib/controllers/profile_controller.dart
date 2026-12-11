@@ -5,14 +5,12 @@ import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 
 import '../app/routes/app_routes.dart';
-import '../data/sample_orders.dart';
 import '../models/order_model.dart';
 import '../models/product_model.dart';
 import '../models/user_model.dart';
 import '../services/auth_service.dart';
 import '../services/order_service.dart';
 import '../services/profile_service.dart';
-import '../utils/app_constants.dart';
 import '../utils/app_strings.dart';
 import 'cart_controller.dart';
 
@@ -46,7 +44,6 @@ class ProfileController extends GetxController {
   List<OrderModel> _allOrders = const [];
   StreamSubscription<UserModel?>? _userSub;
   StreamSubscription<List<OrderModel>>? _ordersSub;
-  Timer? _ticker;
 
   String get fullName => user.value?.fullName ?? '';
   String get email => user.value?.email ?? '';
@@ -83,30 +80,18 @@ class ProfileController extends GetxController {
     }, onError: (Object _) {});
   }
 
-  /// What a tab shows: its real orders, or (only while that tab has none
-  /// and [SampleOrders.enabled]) the 4 Figma sample orders. Read in Obx.
-  List<OrderModel> visibleOrders(int tab) {
-    final real = tab == tabHistory ? historyOrders : ongoingOrders;
-    if (real.isNotEmpty || !SampleOrders.enabled) return real;
-    return tab == tabHistory ? SampleOrders.history : SampleOrders.ongoing;
-  }
+  /// What a tab shows: the user's own Firestore orders of that tab (a new
+  /// account has none: the empty-state text shows). Read in Obx.
+  List<OrderModel> ordersFor(int tab) =>
+      tab == tabHistory ? historyOrders : ongoingOrders;
 
-  /// Splits the REAL orders at [now] (samples never drive the timer).
-  /// While something is ongoing, re-runs every minute so orders move to
-  /// History on time; stops when none is left.
+  /// Splits the user's orders by status: Ongoing = new + processing,
+  /// History = delivered + cancelled. The orders stream re-runs it on
+  /// every status change (no timer).
   void recompute() {
-    final split = OrderModel.split(_allOrders, now);
+    final split = OrderModel.split(_allOrders);
     ongoingOrders.assignAll(split.ongoing);
     historyOrders.assignAll(split.history);
-    if (split.ongoing.isEmpty) {
-      _ticker?.cancel();
-      _ticker = null;
-    } else {
-      _ticker ??= Timer.periodic(
-        AppConstants.orderStatusRefresh,
-        (_) => recompute(),
-      );
-    }
   }
 
   void selectTab(int index) => tabIndex.value = index;
@@ -122,7 +107,7 @@ class ProfileController extends GetxController {
               : '${item.name}-${item.price}',
           name: item.name,
           price: item.price,
-          image: item.image,
+          imageAsset: item.image,
         ),
         item.quantity,
       );
@@ -137,7 +122,7 @@ class ProfileController extends GetxController {
 
   void openEditProfile() => Get.toNamed(AppRoutes.editProfile);
 
-  /// Ongoing card (sample orders too) → Track Order. History cards don't
+  /// Ongoing card → Track Order. History cards don't
   /// open it.
   void openTracking(OrderModel order) =>
       Get.toNamed(AppRoutes.trackOrder, arguments: order);
@@ -149,7 +134,6 @@ class ProfileController extends GetxController {
   void onClose() {
     _userSub?.cancel();
     _ordersSub?.cancel();
-    _ticker?.cancel();
     super.onClose();
   }
 }

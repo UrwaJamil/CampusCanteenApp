@@ -71,97 +71,35 @@ class ProfileOrderCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text.rich(
-            TextSpan(
-              children: [
-                const TextSpan(
-                  text: AppStrings.orderIdLabelCard,
-                  style: AppTextStyles.orderCardIdLabel,
-                ),
-                TextSpan(
-                  text: AppStrings.orderIdValue(order.orderId),
-                  style: AppTextStyles.orderCardIdValue,
-                ),
-              ],
-            ),
-            maxLines: 1,
-          ),
-          const SizedBox(height: AppSizes.pfRow1ToRow2),
           Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      Formatters.date(order.createdAt ?? now),
-                      style: AppTextStyles.orderCardMeta,
-                      maxLines: 1,
-                    ),
-                    const SizedBox(height: AppSizes.pfRow2ToRow3),
-                    Row(
-                      children: [
-                        const Text(
-                          AppStrings.items,
-                          style: AppTextStyles.orderCardMeta,
-                        ),
-                        const SizedBox(width: AppSizes.pfLabelToValue),
-                        Text(
-                          '${order.itemsCount}',
-                          style: AppTextStyles.orderCardValue,
-                        ),
-                      ],
-                    ),
-                  ],
+                child: Text.rich(
+                  TextSpan(
+                    children: [
+                      const TextSpan(
+                        text: AppStrings.orderIdLabelCard,
+                        style: AppTextStyles.orderCardIdLabel,
+                      ),
+                      TextSpan(
+                        text: AppStrings.orderIdValue(order.orderId),
+                        style: AppTextStyles.orderCardIdValue,
+                      ),
+                    ],
+                  ),
+                  maxLines: 1,
                 ),
               ),
-              const SizedBox(width: AppSizes.pfMetaToValues),
-              Table(
-                defaultColumnWidth: const IntrinsicColumnWidth(),
-                children: [
-                  TableRow(
-                    children: [
-                      const Text(
-                        AppStrings.expectedDelivery,
-                        style: AppTextStyles.orderCardMeta,
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          left: AppSizes.pfLabelToValue,
-                        ),
-                        child: Text(
-                          AppStrings.deliveryMins(order.expectedDeliveryMins),
-                          style: AppTextStyles.orderCardValue,
-                        ),
-                      ),
-                    ],
-                  ),
-                  TableRow(
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: AppSizes.pfRow2ToRow3),
-                        child: Text(
-                          AppStrings.totalAmount,
-                          style: AppTextStyles.orderCardMeta,
-                        ),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(
-                          top: AppSizes.pfRow2ToRow3,
-                          left: AppSizes.pfLabelToValue,
-                        ),
-                        child: Text(
-                          Formatters.rupees(order.total),
-                          style: AppTextStyles.orderCardValue,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+              // Small red label on cancelled orders (History).
+              if (order.isCancelled)
+                const Text(
+                  AppStrings.cancelled,
+                  style: AppTextStyles.cancelledLabel,
+                ),
             ],
           ),
+          const SizedBox(height: AppSizes.pfRow1ToRow2),
+          OrderCardDetails(order: order, now: now),
           if (reorder) ...[
             const SizedBox(height: AppSizes.pfRowsToButton),
             Center(
@@ -179,6 +117,96 @@ class ProfileOrderCard extends StatelessWidget {
           ],
         ],
       ),
+    );
+  }
+}
+
+/// Rows 2-3 of an order card: date | "Expected Delivery: 20 Mins" over
+/// "Items 3" | "Total Amount: Rs 1,500" (right column a Table so the
+/// values line up). Shared by [ProfileOrderCard] and the admin
+/// Dashboard's new order cards.
+class OrderCardDetails extends StatelessWidget {
+  const OrderCardDetails({super.key, required this.order, required this.now});
+
+  final OrderModel order;
+
+  /// Date of a just-placed order (createdAt still pending).
+  final DateTime now;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                Formatters.date(order.createdAt ?? now),
+                style: AppTextStyles.orderCardMeta,
+                maxLines: 1,
+              ),
+              const SizedBox(height: AppSizes.pfRow2ToRow3),
+              Row(
+                children: [
+                  const Text(
+                    AppStrings.items,
+                    style: AppTextStyles.orderCardMeta,
+                  ),
+                  const SizedBox(width: AppSizes.pfLabelToValue),
+                  Text(
+                    '${order.itemsCount}',
+                    style: AppTextStyles.orderCardValue,
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: AppSizes.pfMetaToValues),
+        Table(
+          defaultColumnWidth: const IntrinsicColumnWidth(),
+          children: [
+            TableRow(
+              children: [
+                const Text(
+                  AppStrings.expectedDelivery,
+                  style: AppTextStyles.orderCardMeta,
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(left: AppSizes.pfLabelToValue),
+                  child: Text(
+                    AppStrings.deliveryMins(order.expectedDeliveryMins),
+                    style: AppTextStyles.orderCardValue,
+                  ),
+                ),
+              ],
+            ),
+            TableRow(
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: AppSizes.pfRow2ToRow3),
+                  child: Text(
+                    AppStrings.totalAmount,
+                    style: AppTextStyles.orderCardMeta,
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(
+                    top: AppSizes.pfRow2ToRow3,
+                    left: AppSizes.pfLabelToValue,
+                  ),
+                  child: Text(
+                    Formatters.rupees(order.total),
+                    style: AppTextStyles.orderCardValue,
+                  ),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ],
     );
   }
 }

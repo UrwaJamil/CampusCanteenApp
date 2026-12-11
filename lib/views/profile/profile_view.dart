@@ -266,11 +266,10 @@ class _OrderList extends GetView<ProfileController> {
       child: Obx(() {
         final history =
             controller.tabIndex.value == ProfileController.tabHistory;
-        // Real orders, or the Figma samples while the tab has none.
-        final List<OrderModel> orders = controller.visibleOrders(
+        // The user's own Firestore orders of this tab.
+        final List<OrderModel> orders = controller.ordersFor(
           controller.tabIndex.value,
         );
-        // Only reachable with AppConstants.showSampleOrders = false.
         if (orders.isEmpty) {
           return Center(
             child: Text(
@@ -291,8 +290,7 @@ class _OrderList extends GetView<ProfileController> {
           separatorBuilder: (_, _) =>
               const SizedBox(height: AppSizes.pfCardGap),
           itemBuilder: (_, i) => ProfileOrderCard(
-            // By object: the 4 sample orders share one order id.
-            key: ObjectKey(orders[i]),
+            key: ValueKey(orders[i].docKey),
             order: orders[i],
             now: now,
             onReOrder: history ? () => controller.reOrder(orders[i]) : null,

@@ -1,5 +1,6 @@
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:flutter/foundation.dart' show protected;
 
 import '../models/user_model.dart';
 import '../utils/app_strings.dart';
@@ -56,45 +57,130 @@ class AuthService {
   static String phoneToEmail(String phone) =>
       '${phoneDigits(phone)}@$pseudoEmailDomain';
 
-  /// Creates the auth user, then writes `users/{uid}`. If the Firestore
-  /// write fails the auth user is deleted so the phone can be reused.
-  Future<UserModel> signUp(UserModel user, String password) async {
-    final UserCredential cred;
-    try {
-      cred = await _auth.createUserWithEmailAndPassword(
-        email: phoneToEmail(user.phone),
-        password: password,
-      );
-    } on FirebaseAuthException catch (e) {
-      throw AuthFailure(messageFor(e.code));
-    }
+  /// `users/{uid}` field the security rules compare with the secret admin
+  /// code. The code itself exists ONLY in the Firestore rules: the admin
+  /// types it on Sign Up. It is written once and never read back or shown.
+  static const String adminCodeField = 'adminCode';
+
+  // ───────── Role (cached for the route middlewares) ─────────
+
+  String? _role;
+
+  /// Role of the signed-in user once known ([loadRole], [signUp]), else
+  /// null. Read synchronously by the route middlewares.
+  String? get currentRole => _role;
+
+  bool get isAdmin => _role == UserModel.roleAdmin;
+
+  /// Forgets the cached role (sign out).
+  @protected
+  void clearRole() => _role = null;
+
+  /// Reads `users/{uid}.role` and caches it. A missing doc or field (old
+  /// accounts) means [UserModel.roleUser]. Throws [AuthFailure] if the
+  /// read fails.
+  Future<String> loadRole(String uid) async {
+    final user = await getUserData(uid);
+    return _role = user?.role ?? UserModel.roleUser;
+  }
+
+  // ───────── Sign up / in / out ─────────
+
+  /// Creates the Auth user, then writes `users/{uid}`: role 'user', or
+  /// role 'admin' + [adminCode] when [adminCode] is given (the rules only
+  /// accept it if the code is right).
+  ///
+  /// If the Firestore write fails, the just-created Auth user is deleted,
+  /// so no half-created account remains: permission-denied for an admin
+  /// sign-up → [AppStrings.invalidAdminCode], anything else → the friendly
+  /// [messageFor] text.
+  Future<UserModel> signUp(
+    UserModel user,
+    String password, {
+    String? adminCode,
+  }) async {
+    final isAdmin = adminCode != null;
+    final uid = await createAuthUser(phoneToEmail(user.phone), password);
 
     final saved = user.copyWith(
-      uid: cred.user!.uid,
+      uid: uid,
       phone: normalizePhone(user.phone),
+      role: isAdmin ? UserModel.roleAdmin : UserModel.roleUser,
     );
     try {
-      await _users.doc(saved.uid).set(saved.toMap());
-      return saved;
-    } on FirebaseException catch (e) {
-      await cred.user?.delete();
+      await writeUserDoc(uid, {
+        ...saved.toMap(),
+        if (isAdmin) adminCodeField: adminCode,
+      });
+    } catch (e) {
+      await _discardCreatedUser();
+      final code = e is FirebaseException ? e.code : '';
+      throw AuthFailure(
+        isAdmin && code == 'permission-denied'
+            ? AppStrings.invalidAdminCode
+            : messageFor(code),
+      );
+    }
+    _role = saved.role;
+    return saved;
+  }
+
+  /// Deletes the Auth user created by a failed [signUp]. If even that
+  /// fails, at least sign out so the app never stays signed in to an
+  /// account without a profile.
+  Future<void> _discardCreatedUser() async {
+    try {
+      await deleteCreatedUser();
+    } catch (_) {
+      try {
+        await signOut();
+      } catch (_) {}
+    }
+  }
+
+  /// Firebase step of [signUp]: creates the Auth user, returns its uid.
+  /// Overridden by test fakes.
+  @protected
+  Future<String> createAuthUser(String email, String password) async {
+    try {
+      final cred = await _auth.createUserWithEmailAndPassword(
+        email: email,
+        password: password,
+      );
+      return cred.user!.uid;
+    } on FirebaseAuthException catch (e) {
       throw AuthFailure(messageFor(e.code));
     }
   }
 
-  Future<User> signIn(String phone, String password) async {
+  /// Firebase step of [signUp]: creates `users/{uid}`. Throws the raw
+  /// [FirebaseException] (e.g. permission-denied). Overridden by fakes.
+  @protected
+  Future<void> writeUserDoc(String uid, Map<String, dynamic> data) =>
+      _users.doc(uid).set(data);
+
+  /// Firebase step of [signUp]: deletes the just-created Auth user.
+  /// Overridden by fakes.
+  @protected
+  Future<void> deleteCreatedUser() async => currentUser?.delete();
+
+  /// Signs in and returns the uid. Callers then [loadRole] to route.
+  Future<String> signIn(String phone, String password) async {
     try {
       final cred = await _auth.signInWithEmailAndPassword(
         email: phoneToEmail(phone),
         password: password,
       );
-      return cred.user!;
+      return cred.user!.uid;
     } on FirebaseAuthException catch (e) {
       throw AuthFailure(messageFor(e.code));
     }
   }
 
-  Future<void> signOut() => _auth.signOut();
+  Future<void> signOut() {
+    clearRole();
+    return _auth.signOut();
+  }
 
   // ───────── Account (Settings) ─────────
 
@@ -164,6 +250,7 @@ class AuthService {
     if (user == null) throw const AuthFailure(AppStrings.genericError);
     try {
       await user.delete();
+      clearRole();
     } on FirebaseAuthException catch (e) {
       if (e.code == 'requires-recent-login') throw const RecentLoginRequired();
       throw AuthFailure(messageFor(e.code));

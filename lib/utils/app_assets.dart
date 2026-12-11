@@ -88,5 +88,42 @@ class AppAssets {
   /// Search icon including its teal circle. No tint.
   static const String iconSearch = '$_icons/search.png';
 
+  // ───────── Admin ─────────
+
+  /// University logo (admin Dashboard header, 48 x 48 circle).
+  static const String uniLogo = '$_images/uniLogo.png';
+
+  /// Admin Dashboard header: menu button glyph (20) and the bell (24).
+  /// Fixed colours, no tint.
+  static const String iconLeftMenu = '$_icons/leftMenu.png';
+  static const String iconNotification2 = '$_icons/notification2.png';
+
+  /// Admin bottom nav (tinted by state: active #008C8C, inactive #9AA0A6).
+  static const String iconDashboard = '$_icons/dashboard.png';
+  static const String iconCategories = '$_icons/categories.png';
+  static const String iconOrders = '$_icons/orders.png';
+  static const String iconProfile2 = '$_icons/profile2.png';
+
+  /// Admin Profile (Figma "Supplier profile"): rating star (12 header, 10
+  /// reviews) and the Google Maps directions button (22). Fixed colours,
+  /// no tint.
+  static const String iconYellowStar = '$_icons/yellowStar.png';
+  static const String iconRoundedDirection = '$_icons/roundedDirection.png';
+
+  /// Default store photo (admin Profile / Edit Profile / drawer) while the
+  /// admin has no photoBase64. Asset fallback only, never stored.
+  static const String zaraStore = '$_images/zaraStore.png';
+
+  /// Admin side drawer items + Log Out (tinted white).
+  static const String iconDeals = '$_icons/deals.png';
+  static const String iconRiders = '$_icons/riders.png';
+  static const String iconFeedbacks = '$_icons/feedbacks.png';
+  static const String iconSettings = '$_icons/settings.png';
+  static const String iconLogout = '$_icons/logout.png';
+
+  /// Admin add / edit (green, fixed colour). Used by the next admin screens.
+  static const String iconGreenPlus = '$_icons/greenplus.png';
+  static const String iconGreenEdit = '$_icons/greenEdit.png';
+
   // Icons that still have no PNG are Material icons: see AppIcons.
 }

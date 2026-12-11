@@ -2,7 +2,7 @@ import 'package:get/get.dart';
 
 import '../../controllers/cart_controller.dart';
 import '../../controllers/payment_controller.dart';
-import '../../services/catalog_service.dart';
+import '../../data/demo_cart.dart';
 import 'auth_binding.dart';
 
 /// App-wide `initialBinding`: AuthBinding (AuthService + AuthController)
@@ -16,7 +16,7 @@ class AppBinding extends Bindings {
     if (!Get.isRegistered<CartController>()) {
       Get.put(
         // TEMPORARY seed (2 x "Noodle Ex") so Cart matches Figma.
-        CartController(initialItems: CatalogService.demoCartItems()),
+        CartController(initialItems: DemoCart.items()),
         permanent: true,
       );
     }

@@ -508,7 +508,7 @@ void main() {
               id: 'extra-$i',
               name: AppStrings.periPeriPizzaSmall,
               price: 500,
-              image: AppAssets.bigPizza,
+              imageAsset: AppAssets.bigPizza,
             ),
           );
         }

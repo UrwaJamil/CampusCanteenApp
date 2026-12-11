@@ -5,9 +5,11 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 
+import 'package:smart_canteen/utils/tracking.dart';
 import 'package:smart_canteen/app/routes/app_routes.dart';
 import 'package:smart_canteen/controllers/track_order_controller.dart';
-import 'package:smart_canteen/data/sample_orders.dart';
+import 'package:smart_canteen/data/seed_data.dart';
+import 'package:smart_canteen/models/payment_models.dart';
 import 'package:smart_canteen/main.dart';
 import 'package:smart_canteen/models/order_model.dart';
 import 'package:smart_canteen/services/location_service.dart';
@@ -41,7 +43,57 @@ Future<void> _openProfile(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Profile → first Ongoing card (a sample by default) → Track Order.
+/// The user's own Figma "Tracking" order: 3 x Peri Peri Pizza Small
+/// (Rs 1,500), processing, placed 2 minutes ago, no saved delivery point
+/// (the device location is used).
+OrderModel _trackOrder(int id, DateTime placed, String status) => OrderModel(
+  orderId: id,
+  items: const [
+    OrderItem(
+      name: AppStrings.periPeriPizzaSmall,
+      price: 500,
+      quantity: 3,
+      image: AppAssets.bigPizza,
+      productId: 'seed_pizza_1',
+    ),
+  ],
+  itemsCount: 3,
+  subtotal: 1500,
+  deliveryCharges: 0,
+  total: 1500,
+  address: SeedData.address,
+  instructions: SeedData.instructions,
+  paymentMethod: PaymentMethod.card.name,
+  createdAt: placed,
+  statusUpdatedAt: placed,
+  status: status,
+);
+
+/// Signed-in user with one ongoing order (newest) and one delivered one,
+/// both in Firestore (the fake).
+void _userWithOrders() {
+  registerFakeAuth();
+  final now = clock.now();
+  fakes.orders
+    ..seed(
+      _uid,
+      _trackOrder(
+        1947034,
+        now.subtract(const Duration(minutes: 2)),
+        OrderStatus.processing,
+      ),
+    )
+    ..seed(
+      _uid,
+      _trackOrder(
+        1947035,
+        now.subtract(const Duration(days: 1)),
+        OrderStatus.delivered,
+      ),
+    );
+}
+
+/// Profile → first Ongoing card → Track Order.
 Future<void> _openTracking(WidgetTester tester) async {
   await _openProfile(tester);
   await tester.tap(find.byType(ProfileOrderCard).first);
@@ -93,7 +145,7 @@ void main() {
       tester,
     ) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       await _openProfile(tester);
       // History first: tapping a card stays on Profile.
       await tester.tap(
@@ -120,10 +172,7 @@ void main() {
       await tester.tap(find.byType(ProfileOrderCard).first);
       await _settle(tester);
       expect(find.byType(TrackOrderView), findsOneWidget);
-      expect(
-        Get.find<TrackOrderController>().order,
-        same(SampleOrders.ongoing.first),
-      );
+      expect(Get.find<TrackOrderController>().order.orderId, 1947034);
       await _close(tester);
       expect(find.byType(TrackOrderView), findsNothing);
     });
@@ -132,7 +181,7 @@ void main() {
   group('Layout', () {
     testWidgets('collapsed (Tracking_01): Figma positions', (tester) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       await _openTracking(tester);
       expect(find.text(AppStrings.navHome), findsNothing); // no bottom nav
 
@@ -224,7 +273,7 @@ void main() {
       expect(lines[1].strokeWidth, 4);
       expect(lines[1].color, AppColors.routeOrange);
       expect(find.byType(RichAttributionWidget), findsOneWidget);
-      // Sample → device location used for the delivery point.
+      // No saved delivery point → device location used.
       expect(fakes.location.calls, 1);
       expect(fakes.routes.calls, 1);
       expect(
@@ -238,14 +287,14 @@ void main() {
       tester,
     ) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       await _openTracking(tester);
       await _expand(tester);
 
       final sheet = _sheetRect(tester);
       expect(sheet.top, 812 - 573);
 
-      // Sample: ordered 2 minutes ago → 18 min, step 1 (preparing) active.
+      // Ordered 2 minutes ago → 18 min, step 1 (preparing) active.
       final eta = find.text('18 min');
       expect(tester.widget<Text>(eta).style, AppTextStyles.trackRemaining);
       expect(tester.getCenter(eta).dx, 375 / 2);
@@ -334,7 +383,7 @@ void main() {
 
     testWidgets('call fails → snackbar', (tester) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       fakes.launcher.succeed = false;
       await _openTracking(tester);
       await _expand(tester);
@@ -346,21 +395,25 @@ void main() {
   });
 
   group('Real orders', () {
-    testWidgets('saved delivery location, step by elapsed time, live '
-        'courier', (tester) async {
+    testWidgets('saved delivery location, step by status, live courier', (
+      tester,
+    ) async {
       useScreen(tester, figmaFrame);
       registerFakeAuth();
       const delivery = LatLng(28.42, 70.30);
-      final order = SampleOrders.ongoing.first
+      final order = _trackOrder(1, clock.now(), OrderStatus.processing)
           .copyWith(
             createdAt: clock.now().subtract(const Duration(minutes: 12)),
           )
           .withDelivery(delivery);
       final real = OrderModel.fromMap({...order.toMap(), 'orderId': 7654321});
+      // Ordered 12 min ago, processing for 9 min.
       fakes.orders.seed(
         _uid,
         real.copyWith(
           createdAt: clock.now().subtract(const Duration(minutes: 12)),
+          status: OrderStatus.processing,
+          statusUpdatedAt: clock.now().subtract(const Duration(minutes: 9)),
         ),
       );
       await _openTracking(tester);
@@ -369,7 +422,7 @@ void main() {
       expect(c.order.orderId, 7654321);
       expect(fakes.location.calls, 0); // order's own delivery point
       expect(c.deliveryLocation.value, delivery);
-      expect(c.currentStep.value, 2); // picked up (10–16)
+      expect(c.currentStep.value, 2); // processing 8–14 min → picked up
       expect(c.remainingMins.value, 8);
       // Simulated courier left the canteen (minute 12 of 20 → 25%).
       final simulated = c.courierLocation.value!;
@@ -385,12 +438,19 @@ void main() {
       await tester.pump(const Duration(seconds: 6));
       expect(c.courierLocation.value, live);
 
-      // 30 s refresh: after 6 more minutes → arriving soon, 2 min left.
+      // 30 s refresh: after 6 more minutes (processing 15) → arriving
+      // soon, 2 min left.
       await tester.pump(const Duration(minutes: 6));
       expect(c.currentStep.value, 3);
       expect(c.remainingMins.value, 2);
+
+      // The admin marks it delivered → every step done, 0 min (live).
+      await fakes.orders.updateStatus(_uid, '7654321', OrderStatus.delivered);
+      await tester.pump(const Duration(milliseconds: 100));
+      expect(c.status.value, OrderStatus.delivered);
+      expect(c.currentStep.value, Tracking.stepCount);
+      expect(c.remainingMins.value, 0);
       await _close(tester);
-      await finishOngoingOrders(tester);
     });
 
     testWidgets('Pay & Confirm saves deliveryLat / deliveryLng', (
@@ -452,7 +512,7 @@ void main() {
       tester,
     ) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       fakes.routes.failWith = const RouteFailure(RouteFailureReason.offline);
       await _openTracking(tester);
       expect(find.text(AppStrings.noInternetRoute), findsOneWidget);
@@ -470,7 +530,7 @@ void main() {
 
     testWidgets('OSRM server error → "Road route unavailable"', (tester) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       fakes.routes.failWith = const RouteFailure(RouteFailureReason.server);
       await _openTracking(tester);
       expect(find.text(AppStrings.routeUnavailable), findsOneWidget);
@@ -481,7 +541,7 @@ void main() {
       tester,
     ) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       fakes.location.result = const LocationResult(
         LocationStatus.deniedForever,
       );
@@ -505,7 +565,7 @@ void main() {
 
     testWidgets('location services off → Turn on dialog', (tester) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       fakes.location.result = const LocationResult(
         LocationStatus.serviceDisabled,
       );
@@ -523,7 +583,7 @@ void main() {
       tester,
     ) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth();
+      _userWithOrders();
       fakes.location.result = const LocationResult(LocationStatus.denied);
       await _openTracking(tester);
       expect(find.text(AppStrings.locationUnavailable), findsOneWidget);
@@ -537,7 +597,7 @@ void main() {
       final label = '${size.width.toInt()}x${size.height.toInt()}';
       testWidgets('collapsed + expanded + recenter at $label', (tester) async {
         useScreen(tester, size);
-        registerFakeAuth();
+        _userWithOrders();
         await _openTracking(tester);
         expect(tester.takeException(), isNull);
         expect(_sheetRect(tester).top, size.height - 157);

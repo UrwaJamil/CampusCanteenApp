@@ -67,6 +67,7 @@ class AppSizes {
   static const double fontLink = 12;
   static const double fontFooter = 14;
   static const double fontError = 11;
+  static const double fontToggle = 14; // Sign Up account-type toggle
 
   /// Poppins line height used by title (36/24), button (24/16), label,
   /// hint, input and "Forgot Password?" (18/12).
@@ -130,6 +131,28 @@ class AppSizes {
 
   static const double signUpTitleToFirstLabel =
       _suFullNameLabelTop - _titleBottom; // 43
+
+  /// Account-type toggle ("User" | "Admin") under the title: full padded
+  /// width, 40 high, border 1 #E0E0E0, radius 8, padding 3, selected
+  /// segment radius 6, 16 below. Not in the Figma frame: title → toggle
+  /// is 12 (assumed; the title's 36px line box already has ~6px of air
+  /// under the glyphs) so the user form still ends above the footer at 733.
+  static const double accountToggleHeight = 40;
+  static const double accountTogglePadding = 3;
+  static const double accountToggleRadius = radius; // 8
+  static const double accountToggleSegmentRadius = 6;
+  static const double signUpTitleToToggle = 12;
+  static const double signUpToggleToFirstLabel = 16;
+
+  /// Selection slide + text style change, and the form's AnimatedSize.
+  static const Duration accountToggleDuration = Duration(milliseconds: 200);
+
+  /// Everything below the toggle moves down by this much vs Figma (25).
+  static const double signUpToggleShift =
+      signUpTitleToToggle +
+      accountToggleHeight +
+      signUpToggleToFirstLabel -
+      signUpTitleToFirstLabel;
   static const double signUpFieldToLabel =
       _suPhoneLabelTop - (_suFullNameFieldTop + fieldHeight); // 14
   static const double signUpFieldToRow =
@@ -645,7 +668,6 @@ class AppSizes {
   static const double epAvatarSize = 95;
   static const double epBadgeSize = 22;
   static const double epBadgeIconSize = 14;
-  static const double epSpinnerSize = 24; // assumed
   static const double epPaddingH = screenPaddingH; // 39 (297 on 375; Figma 298)
   static const double epHalfGap = 18;
   static const double epHelperTop = 2; // assumed
@@ -932,4 +954,408 @@ class AppSizes {
   static const double fontToStep = 13;
   static const double fontToCourierName = 18;
   static const double fontToCourierRole = 14;
+
+  // ───────────────────────── AppImage ─────────────────────────
+  /// Placeholder icon = this x the box's shorter side (assumed); unbounded
+  /// boxes use [imagePlaceholderIconMax].
+  static const double imagePlaceholderIconFactor = 0.4;
+  static const double imagePlaceholderIconMax = 32;
+
+  // ───────────────────────── Order status ─────────────────────────
+  /// Profile History card: "Cancelled" label (Poppins 500 10 #F04C3B),
+  /// right side of row 1.
+  static const double fontCancelledLabel = 10;
+
+  // ───────────────────────── Admin (Figma "Home" + drawer) ─────────────────────────
+  // Figma tops include the 44px status bar: inside SafeArea use top − 44.
+  static const double adminPaddingH = 16;
+  static const double _adHeaderTop = 60;
+  static const double adminHeaderTop = _adHeaderTop - figmaStatusBar; // 16
+
+  /// Header row: menu button 40 · 10 · uni logo 48 · 8 · name · 8 · bell.
+  static const double adminMenuButtonSize = 40;
+  static const double adminMenuButtonRadius = 8;
+  static const double adminMenuIconSize = 20;
+  static const double adminMenuToLogo = 10;
+  static const double adminLogoSize = 48;
+  static const double adminLogoToName = 8;
+  static const double adminNameToBell = 8; // assumed
+  static const double adminBellSize = 24;
+  static const double adminHeaderHeight = adminLogoSize; // 48
+  static const double adminNameLineHeight = 1.4;
+
+  /// Stat cards: top 148, two equal cards, gap 14, 129 high.
+  static const double _adStatsTop = 148;
+  static const double adminHeaderToStats =
+      _adStatsTop - (_adHeaderTop + adminHeaderHeight); // 40
+  static const double statCardGap = 14;
+  static const double statCardHeight = 129;
+  static const double statCardRadius = 8;
+  static const double statCardPadding = 12;
+  static const double statCardShadowBlur = 8;
+  static const double statCardShadowOffsetY = 2; // assumed (as order cards)
+
+  /// "New Orders" title top 305.
+  static const double _adNewOrdersTop = 305;
+  static const double adminStatsToTitle =
+      _adNewOrdersTop - (_adStatsTop + statCardHeight); // 28
+  static const double adminTitleToList = 12; // assumed
+  static const double adminListBottom = 16; // assumed
+
+  /// New order cards: white, radius 6, padding 12, 10 apart.
+  static const double adminOrderCardGap = 10;
+  static const double adminOrderCardRadius = 6;
+  static const double adminOrderCardPadding = 12;
+  static const double adminCardRowsToButtons = 10;
+  static const double adminCardButtonHeight = 28;
+  static const double adminCardButtonRadius = 6;
+  static const double adminCardButtonGap = 14;
+
+  // Drawer
+  /// 78% of the screen width (290 on 375).
+  static const double adminDrawerWidthFactor = 0.78;
+  static const double drawerHeaderLeft = 20;
+  static const double drawerLogoCircle = 48;
+  static const double drawerLogoToText = 12;
+  static const double _drItemsTop = 150;
+  static const double drawerHeaderToItems =
+      _drItemsTop - (_adHeaderTop + drawerLogoCircle); // 42
+  static const double drawerItemLeft = 24;
+  static const double drawerItemHeight = 44;
+  static const double drawerIconSize = 20;
+  static const double drawerIconToLabel = 14;
+  static const double drawerDividerInset = 20;
+
+  /// Divider 80 above the drawer bottom; Log Out row centred in those 80.
+  static const double drawerDividerFromBottom = 80;
+
+  // Admin font sizes
+  static const double fontAdminName = 12;
+  static const double fontStatLabel = 12;
+  static const double fontStatValue = 28;
+  static const double statValueLineHeight = 1.2; // assumed
+  static const double fontAdminOrderId = 14;
+  static const double fontAdminOrderTime = 11;
+  static const double fontAdminCardButton = 11;
+  static const double fontDrawerTitle = 16;
+  static const double fontDrawerSubtitle = 11;
+  static const double fontDrawerItem = 16;
+
+  // ───────── Admin Categories (tab) ─────────
+  // Top bar like the user Categories screen (assumed top 56) but with a
+  // 40 back button; search top 112, grid / card / gaps as the user screen.
+  static const double _admCatTopBarTop = 56; // assumed (= user Categories)
+  static const double adminCatTopBarTop =
+      _admCatTopBarTop - figmaStatusBar; // 12
+  static const double adminCatTopBarToSearch =
+      _catSearchTop - (_admCatTopBarTop + adminMenuButtonSize); // 16
+  static const double adminPlusIconSize = 18; // greenplus.png
+  static const double adminCatNameToCount = 8;
+
+  // Product card edit button: greenEdit.png 14 in a 28 #CDE9E9 circle.
+  static const double editButtonSize = 28;
+  static const double editIconSize = 14;
+
+  /// Discounted price: final price, then the struck-through old price.
+  static const double oldPriceGap = 4; // assumed
+
+  // ───────── "Adding New Category" dialog ─────────
+  static const double categoryDialogWidth = 300;
+  static const double categoryDialogRadius = 8;
+  static const double categoryDialogPadding = 24;
+  static const double categoryDialogGap = 24; // title → field → button
+  static const double categoryFieldHeight = 48;
+  static const double categoryFieldRadius = 6;
+  static const double categoryDialogButtonHeight = 40;
+  static const double categoryDialogButtonRadius = 4;
+
+  // ───────── Add New Menu / Edit Menu ─────────
+  static const double _mfTopBarTop = 56; // assumed (= Categories)
+  static const double menuFormTopBarTop = _mfTopBarTop - figmaStatusBar; // 12
+  static const double menuFormBackLeft = 23;
+  static const double menuFormPaddingH = 22;
+  static const double menuFormBarToSubtitle = 8;
+  static const double menuFormSubtitleMaxWidth = 180;
+  static const double menuFormSubtitleToPhoto = 24;
+  static const double menuPhotoHeight = 160;
+  static const double menuPhotoRadius = 4;
+  static const double menuPhotoDash = 4;
+  static const double menuPhotoDashGap = 3;
+  static const double menuPhotoIconSize = 18;
+  static const double menuPhotoIconToText = 6;
+  static const double menuPhotoToFields = 14; // assumed (= group gap)
+  static const double changeChipInset = 8; // assumed
+  static const double changeChipPaddingH = 10; // assumed
+  static const double changeChipPaddingV = 4; // assumed
+  static const double changeChipRadius = 12; // assumed
+  static const double menuFieldGroupGap = 14;
+  static const double menuLabelHeight = 15; // 10px text, line box 15
+  static const double menuLabelInset = 6;
+  static const double menuLabelGap = 6;
+  static const double menuFieldHeight = 48;
+  static const double menuFieldRadius = 6;
+  static const double menuDropdownIconSize = 22;
+  static const double menuFieldsBottom = 24; // assumed, space above the bar
+  static const double menuButtonPaddingH = 16;
+  static const double _mfButtonTop = 714;
+  static const double menuButtonBarHeight = designHeight - _mfButtonTop; // 98
+  static const double menuDeleteRowHeight = 40; // assumed
+  static const double menuButtonToDelete = 4; // assumed
+  static const double selectErrorTop =
+      8; // like a TextFormField error (assumed)
+
+  // Admin categories / menu font sizes
+  static const double fontAdminCatName = 10;
+  static const double fontAdminCatCount = 14;
+  static const double fontCategoryDialogTitle = 12;
+  static const double fontCategoryDialogButton = 12;
+  static const double fontMenuSubtitle = 10;
+  static const double fontMenuLabel = 10;
+  static const double fontMenuHint = 11;
+  static const double fontPhotoLabel = 10;
+  static const double fontChangeChip = 10; // assumed
+  static const double fontDeleteItem = 14;
+  static const double fontOldPrice = 11;
+
+  // ───────── Admin Orders tab ─────────
+  static const double _aoTopBarTop = 56; // assumed (= other admin bars)
+  static const double _aoToggleTop = 133;
+  static const double adminOrdersTopBarTop = _aoTopBarTop - figmaStatusBar;
+  static const double adminOrdersBarToToggle =
+      _aoToggleTop - (_aoTopBarTop + adminMenuButtonSize); // 37
+  static const double adminOrdersToggleToList = 16; // assumed
+  static const double adminOrdersPaddingH = 16;
+  static const double adminOrderRowGap = 8; // assumed
+  static const double adminOrderDetailsTop = 8;
+  static const double adminOrderLabelGap = 8; // "Expected Delivery:" → date
+  static const double adminOrderSmallLabelGap = 4; // assumed (row 3)
+
+  // Status badge
+  static const double statusBadgeWidth = 80;
+  static const double statusBadgeHeight = 24;
+  static const double statusBadgeRadius = 12;
+
+  // ───────── Admin Order Summary ─────────
+  // Top bar + Order ID like the user Order Summary (back 52, id 115).
+  static const double aosRowsToCard = 8;
+  static const double aosCardPadding = 12;
+  static const double aosCardTitleToText = 6;
+  static const double aosCardToInstructions = 16;
+  static const double aosInstructionsLeft = 16;
+  static const double aosInstructionsTitleToText = 8;
+  static const double aosInstructionsToTotal = 24;
+  static const double aosTotalGap = 40;
+  static const double aosBottomPadding = 24; // assumed
+  static const double fontAosCardTitle = 14;
+  static const double fontAosCardText = 13;
+
+  // ───────── Deals ─────────
+  static const double dealsListTop = 16; // assumed (bar → first card)
+  static const double dealCardPadding = 10;
+  static const double dealCardRadius = 6;
+  static const double dealImageSize = 64;
+  static const double dealImageRadius = 6;
+  static const double dealImageToText = 10;
+  static const double dealTitleToItems = 2; // assumed
+  static const double dealItemsToPrice = 4; // assumed
+  static const double dealSwitchToEdit = 8; // assumed
+  static const double dealPhotoHeight = 92;
+  static const double dealFormSubtitleToFields = 24; // assumed
+  static const double fontDealTitle = 14;
+  static const double fontDealItems = 11;
+
+  // Item picker sheet
+  static const double pickerHeightFactor = 0.8; // assumed
+  static const double pickerPadding = 16; // assumed
+  static const double pickerHeaderHeight = 36; // assumed
+  static const double pickerRowHeight = 44; // assumed
+
+  // Home "Deals"
+  static const double homeDealsTitleToList = 12; // assumed
+  static const double homeDealCardWidth = 240;
+  static const double homeDealCardHeight = 120;
+  static const double homeDealCardPadding = 10;
+  static const double homeDealCardRadius = 8;
+  static const double homeDealImageSize = 100;
+  static const double homeDealImageRadius = 8;
+  static const double homeDealImageToText = 10;
+  static const double homeDealSpacing = 12; // assumed
+  static const double homeDealListPaddingV = 4; // assumed (shadow room)
+  static const double fontHomeDealTitle = 13;
+  static const double fontHomeDealItems = 10;
+  static const double fontStatusBadge = 11;
+  static const double fontAdminOrderSmall = 11;
+  static const double fontViewDetails = 10;
+
+  // ───────── Dashboard small stat cards ("20 RUNNING ORDERS") ─────────
+  static const double smallStatTopGap = 14;
+  static const double smallStatGap = 14; // assumed (= statCardGap)
+  static const double smallStatHeight = 90;
+  static const double smallStatRadius = 20;
+  static const double smallStatShadowBlur = 10;
+  static const double smallStatShadowOffsetY = 2; // assumed
+  static const double smallStatPadding = 14;
+  static const double smallStatNumberToLabel = 4;
+  static const double fontSmallStatNumber = 34;
+  static const double fontSmallStatLabel = 10;
+  static const double smallStatLabelSpacing = 0.5;
+  static const double smallStatNumberLineHeight = 1.0; // assumed (fits 90)
+  static const double bellDotSize = 8;
+
+  // ───────── Running Orders sheet ─────────
+  static const double ordersSheetHeightFactor = 0.8;
+  static const double ordersSheetRadius = 24;
+  static const double sheetHandleWidthFigma = 60;
+  static const double sheetHandleHeightFigma = 5;
+  static const double sheetHandleRadiusFigma = 3;
+  static const double ordersSheetHandleTop = 12;
+  static const double ordersSheetHandleToTitle = 24;
+  static const double ordersSheetPaddingH = 24;
+  static const double ordersSheetTitleToList = 24; // assumed
+  static const double ordersSheetRowGap = 24;
+  static const double ordersSheetRowHeight = 102;
+  static const double ordersSheetImageSize = 102;
+  static const double ordersSheetImageRadius = 20;
+  static const double ordersSheetImageToText = 14;
+  static const double ordersSheetLineGap = 4;
+  static const double ordersSheetButtonHeight = 30;
+  static const double ordersSheetButtonRadius = 6;
+  static const double ordersSheetButtonGap = 10;
+  static const double ordersSheetButtonPaddingH = 12; // assumed
+  static const double ordersSheetTotalToButtons = 8; // assumed (min gap)
+  static const double ordersSheetBottom = 24; // assumed
+  static const double fontOrdersSheetTitle = 17;
+  static const double fontOrdersSheetText = 14;
+  static const double fontOrdersSheetTotal = 18;
+  static const double fontOrdersSheetButton = 12;
+
+  // ───────── Notifications ─────────
+  static const double adminLeftTitleGap = 12; // back button → title
+  static const double notifBarToTabs = 16; // assumed
+  static const double notifTabHeight = 44; // assumed
+  static const double notifTabIndicatorExtra = 24; // text width + 24
+  static const double notifTabIndicator = 2;
+  static const double notifPaddingH = 24;
+  static const double notifRowHeight = 76;
+  static const double notifAvatarSize = 54;
+  static const double notifAvatarToText = 12;
+  static const double notifTextToTime = 6;
+  static const double notifTextToImage = 12; // assumed
+  static const double notifImageSize = 54;
+  static const double notifImageRadius = 8;
+  static const double fontNotifText = 13;
+  static const double fontNotifTime = 10;
+
+  // ───────── Reviews ─────────
+  static const double reviewsBarToList = 24; // assumed
+  static const double reviewsPaddingH = 24;
+  static const double reviewGap = 18;
+  static const double reviewAvatarSize = 43;
+  static const double reviewAvatarToCard = 12;
+  static const double reviewCardRadius = 12;
+  static const double reviewCardPadding = 14;
+  static const double reviewDateToTitle = 6;
+  static const double reviewTitleToStars = 4;
+  static const double reviewStarSize = 14;
+  static const double reviewStarsToText = 8;
+  static const double reviewMoreIconSize = 18;
+  static const double fontReviewDate = 12;
+  static const double fontReviewTitle = 13;
+  static const double fontReviewText = 11;
+
+  // ───────── Sample data seed (no Figma frame: all assumed) ─────────
+  /// Dashboard "Setting up sample data..." banner, floating above the
+  /// bottom of the tab (never moves the Figma layout).
+  static const double seedBannerBottom = 16;
+  static const double seedBannerPaddingH = 16;
+  static const double seedBannerPaddingV = 10;
+  static const double seedBannerRadius = 8;
+  static const double seedBannerSpinner = 14;
+  static const double seedBannerSpinnerStroke = 2;
+  static const double seedBannerGap = 10;
+  static const double fontSeedBanner = 12;
+
+  /// ComingSoonBody: gap under its optional footer (assumed).
+  static const double comingSoonFooterBottom = 24;
+
+  // ───────── Admin Profile tab (Figma "Supplier profile") ─────────
+  // Figma tops include the 44 status bar.
+  static const double _apTopBarTop = 46; // assumed (= user Profile bar)
+  static const double _apHeaderTop = 96;
+  static const double apTopBarTop = _apTopBarTop - figmaStatusBar; // 2
+  static const double apTopBarToHeader =
+      _apHeaderTop - (_apTopBarTop + adminMenuButtonSize); // 10
+  static const double apPencilSize = 22;
+  static const double apPhotoSize = 96;
+  static const double apPhotoLeft = 20;
+  static const double _apInfoLeft = 126;
+  static const double apPhotoToInfo =
+      _apInfoLeft - apPhotoLeft - apPhotoSize; // 10
+  static const double storeRingWidth = 2;
+  static const double apInfoRight = 16;
+  static const double apInfoLineGap = 6;
+  static const double apAddressWidth = 181;
+  static const double apDirectionSize = 22;
+  static const double apDirectionRight = 23;
+  static const double apRatingStar = 12;
+  static const double apRatingToStar = 4;
+  static const double apHeaderToList = 40;
+  static const double apReviewBlockHeight = 158;
+  static const double apReviewGap = 24;
+  static const double apQuoteSize = 26;
+  static const double apQuoteToText = 10;
+  static const double apTextToName = 12;
+  static const double apNameToDate = 2;
+  static const double apReviewStar = 10;
+  static const double apListBottom = 16; // assumed
+  static const double fontApBusinessName = 16;
+  static const double fontApRating = 11;
+  static const double fontApContact = 11;
+  static const double fontApAddress = 10;
+  static const double apLatoLineHeight = 1.2; // assumed (no Figma value)
+  static const double fontApReviewText = 13;
+  static const double fontApReviewName = 13;
+  static const double fontApReviewRating = 10;
+  static const double fontApReviewDate = 11;
+
+  // ───────── Admin Edit Profile (Figma "Edit Profile", Business Name) ─────────
+  static const double _aepTopBarTop = 46; // assumed (= user Edit Profile)
+  static const double _aepPhotoTop = 126;
+  static const double aepPhotoSize = 94;
+  static const double _aepFirstLabelTop = 261;
+  static const double _aepFirstFieldTop = 274;
+  static const double _aepEmailLabelTop = 350;
+  static const double _aepAddressFieldTop = 541;
+  static const double _aepButtonTop = 656;
+  static const double aepTopBarTop = _aepTopBarTop - figmaStatusBar; // 2
+  static const double aepTopBarToPhoto =
+      _aepPhotoTop - (_aepTopBarTop + adminMenuButtonSize); // 40
+  static const double aepPhotoToFirstLabel =
+      _aepFirstLabelTop - (_aepPhotoTop + aepPhotoSize); // 41
+  static const double aepLabelHeight =
+      _aepFirstFieldTop - _aepFirstLabelTop; // 13 (label box, no gap)
+  static const double aepLabelInset = 8;
+  static const double aepFieldHeight = 48;
+  static const double aepFieldRadius = 6;
+  static const double aepFieldToNextLabel =
+      _aepEmailLabelTop - (_aepFirstFieldTop + aepFieldHeight); // 28
+  static const double aepAddressHeight = 82;
+  static const int aepAddressLines = 4; // 4 lines of 17 + 2 x 7 = 82
+  static const double aepAddressToButton =
+      _aepButtonTop - (_aepAddressFieldTop + aepAddressHeight); // 33
+  static const double aepPaddingH = 39;
+  static const double aepButtonPaddingH = 37;
+  static const double aepButtonHeight = 46;
+  static const double aepButtonRadius = 6;
+  static const double aepBadgeSize = 22;
+  static const double aepBadgeIconSize = 13;
+  static const double aepScrollBottom = 24; // assumed
+  static const double fontAepLabel = 10;
+  static const double aepLabelLineHeight = 1.3; // 13px box
+  static const double fontAepField = 11;
+  static const double fontAepButton = 16;
+
+  // Admin Order Summary "Order Status" dropdown (Figma; gap assumed).
+  static const double aosTotalToStatus = 24; // assumed
+  static const double fontAosStatusValue = 12;
 }

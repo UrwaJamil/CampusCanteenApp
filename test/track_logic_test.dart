@@ -6,7 +6,6 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:latlong2/latlong.dart';
 
-import 'package:smart_canteen/data/sample_orders.dart';
 import 'package:smart_canteen/models/order_model.dart';
 import 'package:smart_canteen/services/route_service.dart';
 import 'package:smart_canteen/utils/app_constants.dart';
@@ -24,16 +23,35 @@ String _osrm(List<List<double>> lngLat, {String code = 'Ok'}) => jsonEncode({
 });
 
 void main() {
-  group('currentStep / remainingMins', () {
-    test('steps by elapsed minutes', () {
-      expect(Tracking.currentStep(0), Tracking.stepReceived);
-      expect(Tracking.currentStep(1), Tracking.stepReceived);
-      expect(Tracking.currentStep(2), Tracking.stepPreparing);
-      expect(Tracking.currentStep(9), Tracking.stepPreparing);
-      expect(Tracking.currentStep(10), Tracking.stepPickedUp);
-      expect(Tracking.currentStep(16), Tracking.stepPickedUp);
-      expect(Tracking.currentStep(17), Tracking.stepArriving);
-      expect(Tracking.currentStep(60), Tracking.stepArriving);
+  group('stepFor / remainingMins', () {
+    final t0 = DateTime(2026, 11, 27, 14);
+    DateTime at(int mins) => t0.add(Duration(minutes: mins));
+
+    test('new → received, delivered → all done, cancelled → received', () {
+      expect(
+        Tracking.stepFor(OrderStatus.newOrder, t0, at(60)),
+        Tracking.stepReceived,
+      );
+      expect(
+        Tracking.stepFor(OrderStatus.delivered, t0, at(0)),
+        Tracking.stepCount,
+      );
+      expect(
+        Tracking.stepFor(OrderStatus.cancelled, t0, at(5)),
+        Tracking.stepReceived,
+      );
+    });
+
+    test('processing: preparing, then by minutes since statusUpdatedAt', () {
+      const p = OrderStatus.processing;
+      expect(Tracking.stepFor(p, t0, at(0)), Tracking.stepPreparing);
+      expect(Tracking.stepFor(p, t0, at(7)), Tracking.stepPreparing);
+      expect(Tracking.stepFor(p, t0, at(8)), Tracking.stepPickedUp);
+      expect(Tracking.stepFor(p, t0, at(14)), Tracking.stepPickedUp);
+      expect(Tracking.stepFor(p, t0, at(15)), Tracking.stepArriving);
+      expect(Tracking.stepFor(p, t0, at(90)), Tracking.stepArriving);
+      // Pending statusUpdatedAt = just changed.
+      expect(Tracking.stepFor(p, null, at(90)), Tracking.stepPreparing);
     });
 
     test('remaining = max(0, expected − elapsed)', () {
@@ -225,7 +243,17 @@ void main() {
   });
 
   group('Order location fields', () {
-    final base = SampleOrders.ongoing.first;
+    const base = OrderModel(
+      orderId: 1947034,
+      items: [OrderItem(name: 'Noodle Ex', price: 500, quantity: 3, image: '')],
+      itemsCount: 3,
+      subtotal: 1500,
+      deliveryCharges: 0,
+      total: 1500,
+      address: '',
+      instructions: '',
+      paymentMethod: 'card',
+    );
 
     test('withDelivery → deliveryLat / deliveryLng in the Firestore map', () {
       final order = base.withDelivery(const LatLng(28.4, 70.3));

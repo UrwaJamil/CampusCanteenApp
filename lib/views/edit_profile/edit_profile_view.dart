@@ -94,39 +94,42 @@ class EditProfileView extends GetView<EditProfileController> {
                           ),
                         ),
                       ),
-                      _ProfileField(
-                        label: AppStrings.addressLabel,
-                        hint: AppStrings.addressHint,
-                        controller: controller.addressLineController,
-                        keyboardType: TextInputType.streetAddress,
-                      ),
-                      const SizedBox(height: AppSizes.epAddressToCityRow),
-                      _HalfRow(
-                        left: CustomTextField(
-                          hint: AppStrings.cityHint,
-                          controller: controller.cityController,
-                          textInputAction: TextInputAction.next,
+                      // Admins have no address (they sign up without one).
+                      if (controller.showAddress) ...[
+                        _ProfileField(
+                          label: AppStrings.addressLabel,
+                          hint: AppStrings.addressHint,
+                          controller: controller.addressLineController,
+                          keyboardType: TextInputType.streetAddress,
                         ),
-                        right: CustomTextField(
-                          hint: AppStrings.stateHint,
-                          controller: controller.stateController,
-                          textInputAction: TextInputAction.next,
+                        const SizedBox(height: AppSizes.epAddressToCityRow),
+                        _HalfRow(
+                          left: CustomTextField(
+                            hint: AppStrings.cityHint,
+                            controller: controller.cityController,
+                            textInputAction: TextInputAction.next,
+                          ),
+                          right: CustomTextField(
+                            hint: AppStrings.stateHint,
+                            controller: controller.stateController,
+                            textInputAction: TextInputAction.next,
+                          ),
                         ),
-                      ),
-                      const SizedBox(height: AppSizes.epCityToZipRow),
-                      _HalfRow(
-                        left: CustomTextField(
-                          hint: AppStrings.zipCodeHint,
-                          controller: controller.zipCodeController,
-                          keyboardType: TextInputType.number,
-                          textInputAction: TextInputAction.next,
+                        const SizedBox(height: AppSizes.epCityToZipRow),
+                        _HalfRow(
+                          left: CustomTextField(
+                            hint: AppStrings.zipCodeHint,
+                            controller: controller.zipCodeController,
+                            keyboardType: TextInputType.number,
+                            textInputAction: TextInputAction.next,
+                          ),
+                          right: CustomTextField(
+                            hint: AppStrings.countryHint,
+                            controller: controller.countryController,
+                            textInputAction: TextInputAction.done,
+                          ),
                         ),
-                        right: CustomTextField(
-                          hint: AppStrings.countryHint,
-                          controller: controller.countryController,
-                          textInputAction: TextInputAction.done,
-                        ),
-                      ),
+                      ],
                     ],
                   ),
                 ),
@@ -182,25 +185,6 @@ class _EditableAvatar extends GetView<EditProfileController> {
                   size: AppSizes.epAvatarSize,
                   ring: true,
                 ),
-                if (controller.isPhotoSaving.value)
-                  const Positioned.fill(
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(
-                        color: AppColors.avatarSavingOverlay,
-                        shape: BoxShape.circle,
-                      ),
-                      child: Center(
-                        child: SizedBox(
-                          width: AppSizes.epSpinnerSize,
-                          height: AppSizes.epSpinnerSize,
-                          child: CircularProgressIndicator(
-                            strokeWidth: AppSizes.buttonLoaderStroke,
-                            color: AppColors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  ),
                 Positioned(
                   right: 0,
                   bottom: 0,

@@ -10,6 +10,7 @@ import '../services/profile_service.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_icons.dart';
 import '../utils/app_strings.dart';
+import '../utils/firestore_writes.dart';
 import '../widgets/action_sheet.dart';
 
 /// Edit Profile: fields prefilled from users/{uid}; the phone number is the
@@ -37,10 +38,13 @@ class EditProfileController extends GetxController {
   final countryController = TextEditingController();
 
   final isSaving = false.obs;
-  final isPhotoSaving = false.obs;
   final photoBase64 = ''.obs;
 
   bool get hasPhoto => photoBase64.value.isNotEmpty;
+
+  /// Admins sign up without an address: their form hides the address block
+  /// (Address, City / State, Zip / Country). Users keep the full form.
+  bool get showAddress => !_auth.isAdmin;
 
   @override
   void onInit() {
@@ -79,7 +83,6 @@ class EditProfileController extends GetxController {
 
   /// Bottom sheet: "Choose from gallery" (+ "Remove photo" if one exists).
   void pickPhoto() {
-    if (isPhotoSaving.value) return;
     Get.bottomSheet(
       ActionSheet(
         actions: [
@@ -127,35 +130,42 @@ class EditProfileController extends GetxController {
 
   Future<void> removePhoto() => _savePhoto('');
 
+  /// Shows [value] at once and STARTS the write (not awaited: the admin
+  /// write pattern); a rejected write restores the previous photo and shows
+  /// the error snackbar (`FirestoreWrites.fireAndReport`).
   Future<void> _savePhoto(String value) async {
     final uid = _auth.currentUid;
     if (uid == null) return;
-    isPhotoSaving.value = true;
-    try {
-      await _profile.updatePhoto(uid, value);
-      photoBase64.value = value;
-    } on AuthFailure catch (e) {
-      _error(e.message);
-    } finally {
-      isPhotoSaving.value = false;
-    }
+    final previous = photoBase64.value;
+    photoBase64.value = value;
+    final write = _profile.updatePhoto(uid, value);
+    write.then<void>(
+      (_) {},
+      onError: (Object _) {
+        photoBase64.value = previous;
+      },
+    );
+    FirestoreWrites.fireAndReport(write);
   }
 
   // ───────── Fields ─────────
 
   /// Validates (full name required, email format if not empty), updates
   /// users/{uid} (never the phone), goes back and confirms.
-  Future<void> saveProfile() async {
-    if (isSaving.value) return;
+  ///
+  /// The write is STARTED, not awaited (`FirestoreWrites.fireAndReport`):
+  /// back first, then "Profile updated"; a rejection still shows the error.
+  void saveProfile() {
+    if (_closed) return;
     if (!(formKey.currentState?.validate() ?? false)) return;
     final uid = _auth.currentUid;
     if (uid == null) {
       Get.offAllNamed(AppRoutes.signIn);
       return;
     }
-    isSaving.value = true;
-    try {
-      await _profile.updateProfile(
+    _closed = true;
+    FirestoreWrites.fireAndReport(
+      _profile.updateProfile(
         uid,
         fullName: fullNameController.text.trim(),
         email: emailController.text.trim(),
@@ -164,20 +174,15 @@ class EditProfileController extends GetxController {
         state: stateController.text.trim(),
         zipCode: zipCodeController.text.trim(),
         country: countryController.text.trim(),
-      );
-    } on AuthFailure catch (e) {
-      _error(e.message);
-      return;
-    } finally {
-      isSaving.value = false;
-    }
-    Get.back();
-    Get.snackbar(
-      AppStrings.profileUpdated,
-      AppStrings.profileUpdatedMessage,
-      snackPosition: SnackPosition.BOTTOM,
+      ),
+      close: Get.back,
+      successTitle: AppStrings.profileUpdated,
+      successMessage: AppStrings.profileUpdatedMessage,
     );
   }
+
+  /// Set once Update closed the screen (a double tap must not write twice).
+  bool _closed = false;
 
   void _error(String message) => Get.snackbar(
     AppStrings.errorTitle,

@@ -102,4 +102,45 @@ class Validators {
     if (v.isEmpty) return AppStrings.fieldRequired(AppStrings.cvv);
     return RegExp(r'^\d{3,4}$').hasMatch(v) ? null : AppStrings.invalidCvv;
   }
+
+  // ───────── Admin menu ─────────
+
+  /// Category name: not empty and not already used by another category
+  /// (case-insensitive, trimmed). [existing] = the current names; when
+  /// renaming, pass [currentName] so keeping (or re-casing) it is allowed.
+  static String? categoryName(
+    String? value,
+    Iterable<String> existing, {
+    String? currentName,
+  }) {
+    final name = (value ?? '').trim().toLowerCase();
+    if (name.isEmpty) return AppStrings.fieldRequired(AppStrings.categoryName);
+    final keep = currentName?.trim().toLowerCase();
+    final taken = existing.any(
+      (e) => e.trim().toLowerCase() == name && e.trim().toLowerCase() != keep,
+    );
+    return taken ? AppStrings.categoryExists : null;
+  }
+
+  /// Set Price: required, digits, more than 0.
+  static String? menuPrice(String? value) {
+    final text = (value ?? '').trim();
+    if (text.isEmpty) return AppStrings.fieldRequired(AppStrings.setPrice);
+    final price = int.tryParse(text);
+    return (price == null || price <= 0)
+        ? AppStrings.priceMustBePositive
+        : null;
+  }
+
+  /// Discount: optional (empty = 0); if given it must be less than the
+  /// price (an invalid price is reported by [menuPrice] instead).
+  static String? menuDiscount(String? value, String priceText) {
+    final text = (value ?? '').trim();
+    if (text.isEmpty) return null;
+    final discount = int.tryParse(text);
+    final price = int.tryParse(priceText.trim());
+    if (discount == null) return AppStrings.discountTooHigh;
+    if (price == null || price <= 0) return null;
+    return discount >= price ? AppStrings.discountTooHigh : null;
+  }
 }

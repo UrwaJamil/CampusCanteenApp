@@ -10,12 +10,12 @@ import 'package:get/get.dart';
 import 'package:smart_canteen/app/routes/app_routes.dart';
 import 'package:smart_canteen/controllers/cart_controller.dart';
 import 'package:smart_canteen/controllers/profile_controller.dart';
-import 'package:smart_canteen/data/sample_orders.dart';
+import 'package:smart_canteen/data/seed_data.dart';
 import 'package:smart_canteen/main.dart';
 import 'package:smart_canteen/models/order_model.dart';
 import 'package:smart_canteen/models/payment_models.dart';
 import 'package:smart_canteen/services/auth_service.dart';
-import 'package:smart_canteen/services/catalog_service.dart';
+import 'package:smart_canteen/data/demo_cart.dart';
 import 'package:smart_canteen/utils/app_assets.dart';
 import 'package:smart_canteen/utils/app_colors.dart';
 import 'package:smart_canteen/utils/app_icons.dart';
@@ -42,14 +42,19 @@ final _tinyPng = base64Decode(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
 );
 
-OrderModel _order(int id, DateTime createdAt) => OrderModel.fromCart(
+/// Demo-cart order dated [createdAt]; [status] new (Ongoing) by default.
+OrderModel _order(
+  int id,
+  DateTime createdAt, {
+  String status = OrderStatus.newOrder,
+}) => OrderModel.fromCart(
   orderId: id,
-  cartItems: CatalogService.demoCartItems(),
+  cartItems: DemoCart.items(),
   deliveryCharges: 100,
   address: 'Address Line 1, Lahore',
   instructions: '',
   paymentMethod: PaymentMethod.paypal.name,
-).withCreatedAt(createdAt);
+).copyWith(createdAt: createdAt, statusUpdatedAt: createdAt, status: status);
 
 Future<void> _openProfile(WidgetTester tester) async {
   await tester.pumpWidget(const SmartCanteenApp(initialRoute: AppRoutes.home));
@@ -85,12 +90,6 @@ Future<void> _flushSnackbar(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Tests about REAL orders / empty states switch the Figma samples off.
-void _noSamples() {
-  SampleOrders.enabledOverride = false;
-  addTearDown(() => SampleOrders.enabledOverride = null);
-}
-
 void main() {
   tearDown(Get.reset);
 
@@ -100,7 +99,6 @@ void main() {
     ) async {
       useScreen(tester, figmaFrame);
       registerFakeAuth();
-      _noSamples();
       await _openProfile(tester);
 
       // Top bar: back 40 at (17, 46); title centred; settings 25 from right.
@@ -201,16 +199,39 @@ void main() {
       expect(navIcon.color, AppColors.navActiveProfile);
     });
 
-    testWidgets('sample orders: 4 per tab with the Figma values', (
+    testWidgets('a new user starts empty: the seeded orders belong to the '
+        'sample customers (admin side only)', (tester) async {
+      useScreen(tester, figmaFrame);
+      registerFakeAuth();
+      seedFakes(); // 17 orders of the seed_user_* customers
+      await _openProfile(tester);
+      expect(find.byType(ProfileOrderCard), findsNothing);
+      expect(_profileText(AppStrings.noOngoingOrders), findsOneWidget);
+      await tester.tap(_profileText(AppStrings.history));
+      await tester.pump();
+      expect(find.byType(ProfileOrderCard), findsNothing);
+      expect(_profileText(AppStrings.noPastOrders), findsOneWidget);
+    });
+
+    testWidgets('Figma values with Albert Flores\' seeded orders: 4 per tab', (
       tester,
     ) async {
       useScreen(tester, figmaFrame);
-      registerFakeAuth(); // no real orders → samples in both tabs
+      registerFakeAuth();
+      // As if Albert Flores (Figma "User profile") were signed in.
+      final now = clock.now();
+      final albert = SeedData.orders(now)
+          .where((o) => o.userId == SeedData.albert.id)
+          .take(8)
+          .map((o) => o.order);
+      for (final o in albert) {
+        fakes.orders.seed(_uid, o);
+      }
       await _openProfile(tester);
 
-      // Ongoing: 4 cards, no Re-Order.
+      // Ongoing: 4 cards, newest first, no Re-Order.
       final cards = find.byType(ProfileOrderCard);
-      expect(cards, findsNWidgets(SampleOrders.count));
+      expect(cards, findsNWidgets(4));
       final first = cards.first;
       expect(
         _in(
@@ -231,7 +252,7 @@ void main() {
       expect(value.text, '#1947034');
       expect(value.style!.color, AppColors.accent);
       for (final text in [
-        '05-12-2019',
+        Formatters.date(now.subtract(const Duration(minutes: 5))),
         AppStrings.expectedDelivery,
         '20 Mins',
         AppStrings.items,
@@ -244,14 +265,14 @@ void main() {
       expect(find.text(AppStrings.reOrder), findsNothing);
       expect(_profileText(AppStrings.noOngoingOrders), findsNothing);
 
-      // History: 4 samples, each with the 138 x 28 Re-Order button. The
-      // list is lazy (taller cards), so the 4th is built after scrolling.
+      // History: 4 delivered orders, each with the 138 x 28 Re-Order
+      // button. The list is lazy, so the 4th is built after scrolling.
       await tester.tap(_profileText(AppStrings.history));
       await tester.pump();
       final profile = Get.find<ProfileController>();
       expect(
-        profile.visibleOrders(ProfileController.tabHistory),
-        SampleOrders.history,
+        profile.ordersFor(ProfileController.tabHistory).map((o) => o.status),
+        List.filled(4, OrderStatus.delivered),
       );
       final button = _in(
         find.byType(ProfileOrderCard).first,
@@ -261,26 +282,19 @@ void main() {
       expect(_profileText(AppStrings.noPastOrders), findsNothing);
       await tester.drag(find.byType(ListView), const Offset(0, -1000));
       await tester.pumpAndSettle();
-      expect(find.byKey(ObjectKey(SampleOrders.history.last)), findsOneWidget);
+      expect(find.byKey(const ValueKey('seed_order_1947041')), findsOneWidget);
       expect(find.text(AppStrings.reOrder), findsWidgets);
-    });
 
-    testWidgets('Re-Order on a sample adds 3 x Peri Peri Pizza Small', (
-      tester,
-    ) async {
-      useScreen(tester, figmaFrame);
-      registerFakeAuth();
-      await _openProfile(tester);
+      // Re-Order adds 3 x Noodle Ex (the seeded product) to the cart.
       final cart = Get.find<CartController>()..clear();
-      await tester.tap(_profileText(AppStrings.history));
-      await tester.pump();
-      await tester.tap(find.text(AppStrings.reOrder).first);
+      await tester.tap(find.text(AppStrings.reOrder).last);
       await tester.pump();
       final line = cart.items.single;
-      expect(line.name, AppStrings.periPeriPizzaSmall);
+      expect(line.id, SeedData.noodleExId);
+      expect(line.name, AppStrings.noodleEx);
       expect(line.quantity, 3);
       expect(line.price, 500);
-      expect(line.image, AppAssets.bigPizza);
+      expect(line.image, AppAssets.noodles);
       expect(
         tester
             .widget<AppIcon>(
@@ -292,36 +306,32 @@ void main() {
       await _flushSnackbar(tester);
     });
 
-    testWidgets('a real order replaces the samples in its tab only', (
+    testWidgets('only the user\'s own orders: one ongoing, empty History', (
       tester,
     ) async {
       useScreen(tester, figmaFrame);
       registerFakeAuth();
+      seedFakes();
       fakes.orders.seed(
         _uid,
         _order(2222222, clock.now().subtract(const Duration(minutes: 5))),
       );
       await _openProfile(tester);
-      // Ongoing: just the real order.
       expect(find.byType(ProfileOrderCard), findsOneWidget);
       expect(
         find.textContaining('#2222222', findRichText: true),
         findsOneWidget,
       );
-      // History has no real order yet → still the samples.
       await tester.tap(_profileText(AppStrings.history));
       await tester.pump();
       final profile = Get.find<ProfileController>();
+      expect(profile.ordersFor(ProfileController.tabHistory), isEmpty);
+      expect(_profileText(AppStrings.noPastOrders), findsOneWidget);
       expect(
-        profile.visibleOrders(ProfileController.tabHistory),
-        SampleOrders.history,
-      );
-      expect(
-        profile.visibleOrders(ProfileController.tabOngoing).single.orderId,
+        profile.ordersFor(ProfileController.tabOngoing).single.orderId,
         2222222,
       );
-      expect(find.text(AppStrings.reOrder), findsWidgets);
-      await finishOngoingOrders(tester);
+      expect(find.text(AppStrings.reOrder), findsNothing);
     });
 
     testWidgets('order cards: layout, aligned values, ongoing → history', (
@@ -329,15 +339,21 @@ void main() {
     ) async {
       useScreen(tester, figmaFrame);
       registerFakeAuth();
-      _noSamples();
       final now = clock.now();
       final recent = now.subtract(const Duration(minutes: 19));
       fakes.orders
-        ..seed(_uid, _order(1111111, now.subtract(const Duration(days: 2))))
+        ..seed(
+          _uid,
+          _order(
+            1111111,
+            now.subtract(const Duration(days: 2)),
+            status: OrderStatus.delivered,
+          ),
+        )
         ..seed(_uid, _order(2222222, recent));
       await _openProfile(tester);
 
-      // Ongoing: the 19-minute-old order.
+      // Ongoing: the new order (status new).
       final card = find.byType(ProfileOrderCard);
       expect(card, findsOneWidget);
       final rect = tester.getRect(card);
@@ -361,8 +377,9 @@ void main() {
       expect(tester.widget<Text>(total).style, AppTextStyles.orderCardValue);
       expect(find.text(AppStrings.reOrder), findsNothing);
 
-      // 2 minutes later it has moved to History.
-      await tester.pump(const Duration(minutes: 2));
+      // An admin marks it delivered → it moves to History (no timer).
+      await fakes.orders.updateStatus(_uid, '2222222', OrderStatus.delivered);
+      await tester.pump();
       expect(find.byType(ProfileOrderCard), findsNothing);
       expect(_profileText(AppStrings.noOngoingOrders), findsOneWidget);
       await tester.tap(_profileText(AppStrings.history));
@@ -405,7 +422,11 @@ void main() {
       registerFakeAuth();
       fakes.orders.seed(
         _uid,
-        _order(1111111, clock.now().subtract(const Duration(days: 1))),
+        _order(
+          1111111,
+          clock.now().subtract(const Duration(days: 1)),
+          status: OrderStatus.delivered,
+        ),
       );
       await _openProfile(tester);
       final cart = Get.find<CartController>()..clear();
@@ -681,9 +702,8 @@ void main() {
       );
     });
 
-    testWidgets('photo: choose (spinner), shown everywhere, remove', (
-      tester,
-    ) async {
+    testWidgets('photo: choose (shown at once, no wait for the server), '
+        'shown everywhere, remove', (tester) async {
       useScreen(tester, figmaFrame);
       registerFakeAuth();
       fakes.photos.next = Uint8List.fromList(_tinyPng);
@@ -701,12 +721,15 @@ void main() {
       await tester.pump();
       await tester.pump();
       expect(fakes.photos.pickCalls, 1);
-      // Spinner over the avatar while the photo saves.
-      final spinner = find.byType(CircularProgressIndicator);
-      expect(spinner, findsOneWidget);
+      // Never acknowledged yet: the photo is already shown, no spinner.
+      expect(find.byType(CircularProgressIndicator), findsNothing);
       expect(
-        tester.getCenter(spinner),
-        tester.getCenter(find.byType(UserAvatar)),
+        tester
+            .widget<CircleAvatar>(
+              _in(find.byType(UserAvatar), find.byType(CircleAvatar)),
+            )
+            .backgroundImage,
+        isA<MemoryImage>(),
       );
       gate.complete();
       fakes.profile.photoGate = null;
@@ -784,7 +807,11 @@ void main() {
         for (var i = 0; i < 8; i++) {
           fakes.orders.seed(
             _uid,
-            _order(1000000 + i, now.subtract(Duration(days: i + 1))),
+            _order(
+              1000000 + i,
+              now.subtract(Duration(days: i + 1)),
+              status: OrderStatus.delivered,
+            ),
           );
         }
         fakes.profile.current = fakes.profile.current.copyWith(

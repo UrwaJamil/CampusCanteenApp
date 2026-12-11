@@ -17,6 +17,8 @@ class CustomButton extends StatelessWidget {
     this.height = AppSizes.buttonHeight,
     this.radius = AppSizes.buttonRadius,
     this.textStyle = AppTextStyles.button,
+    this.backgroundColor = AppColors.primary,
+    this.borderColor,
   });
 
   final String text;
@@ -26,12 +28,19 @@ class CustomButton extends StatelessWidget {
   final double radius;
   final TextStyle textStyle;
 
+  /// Fill (default teal). An outlined button passes white + [borderColor]
+  /// (admin "Cancel": white, 1px #F04C3B, red text via [textStyle]).
+  final Color backgroundColor;
+
+  /// 1px border; defaults to [backgroundColor].
+  final Color? borderColor;
+
   @override
   Widget build(BuildContext context) {
     final shape = RoundedRectangleBorder(
       borderRadius: BorderRadius.circular(radius),
-      side: const BorderSide(
-        color: AppColors.primary,
+      side: BorderSide(
+        color: borderColor ?? backgroundColor,
         width: AppSizes.borderWidth,
       ),
     );
@@ -42,11 +51,11 @@ class CustomButton extends StatelessWidget {
       child: ElevatedButton(
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
-          backgroundColor: AppColors.primary,
-          foregroundColor: AppColors.white,
-          // Keep the teal fill while loading (disabled state).
-          disabledBackgroundColor: AppColors.primary,
-          disabledForegroundColor: AppColors.white,
+          backgroundColor: backgroundColor,
+          foregroundColor: textStyle.color ?? AppColors.white,
+          // Keep the fill while loading (disabled state).
+          disabledBackgroundColor: backgroundColor,
+          disabledForegroundColor: textStyle.color ?? AppColors.white,
           elevation: 0,
           shape: shape,
           // Text is centred in the fixed height: horizontal padding only.

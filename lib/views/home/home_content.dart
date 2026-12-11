@@ -8,6 +8,7 @@ import '../../utils/app_strings.dart';
 import '../../utils/app_text_styles.dart';
 import '../../widgets/app_icon.dart';
 import '../../widgets/category_item.dart';
+import '../../widgets/home_deal_card.dart';
 import '../../widgets/product_card.dart';
 import '../../widgets/section_header.dart';
 import '../../widgets/user_avatar.dart';
@@ -50,21 +51,69 @@ class HomeContent extends GetView<HomeController> {
           SliverToBoxAdapter(
             child: SizedBox(
               height: AppSizes.categoryItemHeight,
-              child: ListView.separated(
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: AppSizes.categoryListPaddingLeft,
-                ),
-                itemCount: controller.categories.length,
-                separatorBuilder: (_, _) =>
-                    const SizedBox(width: AppSizes.categoryListSpacing),
-                itemBuilder: (_, i) => CategoryItem(
-                  category: controller.categories[i],
-                  onTap: () =>
-                      controller.openCategoryProducts(controller.categories[i]),
+              // Live categories (Firestore).
+              child: Obx(
+                () => ListView.separated(
+                  scrollDirection: Axis.horizontal,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: AppSizes.categoryListPaddingLeft,
+                  ),
+                  itemCount: controller.categories.length,
+                  separatorBuilder: (_, _) =>
+                      const SizedBox(width: AppSizes.categoryListSpacing),
+                  itemBuilder: (_, i) => CategoryItem(
+                    category: controller.categories[i],
+                    onTap: () => controller.openCategoryProducts(
+                      controller.categories[i],
+                    ),
+                  ),
                 ),
               ),
             ),
+          ),
+          // "Deals": only while there are active Firestore deals.
+          SliverToBoxAdapter(
+            child: Obx(() {
+              final deals = controller.visibleDeals;
+              if (deals.isEmpty) return const SizedBox.shrink();
+              return Column(
+                key: const ValueKey('home-deals'),
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Padding(
+                    padding: EdgeInsets.only(
+                      left: AppSizes.homeMostPopularLeft,
+                      right: AppSizes.homePaddingH,
+                      top: AppSizes.homeListToMostPopular,
+                      bottom: AppSizes.homeDealsTitleToList,
+                    ),
+                    child: Text(
+                      AppStrings.deals,
+                      style: AppTextStyles.sectionTitleTight,
+                    ),
+                  ),
+                  SizedBox(
+                    height:
+                        AppSizes.homeDealCardHeight +
+                        2 * AppSizes.homeDealListPaddingV,
+                    child: ListView.separated(
+                      scrollDirection: Axis.horizontal,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: AppSizes.homePaddingH,
+                        vertical: AppSizes.homeDealListPaddingV,
+                      ),
+                      itemCount: deals.length,
+                      separatorBuilder: (_, _) =>
+                          const SizedBox(width: AppSizes.homeDealSpacing),
+                      itemBuilder: (_, i) => HomeDealCard(
+                        deal: deals[i],
+                        onAdd: () => controller.addDealToCart(deals[i]),
+                      ),
+                    ),
+                  ),
+                ],
+              );
+            }),
           ),
           const SliverToBoxAdapter(
             child: Padding(
@@ -80,29 +129,32 @@ class HomeContent extends GetView<HomeController> {
               ),
             ),
           ),
-          SliverPadding(
-            padding: const EdgeInsets.fromLTRB(
-              AppSizes.homePaddingH,
-              0,
-              AppSizes.homePaddingH,
-              AppSizes.productGridBottomPadding,
-            ),
-            sliver: SliverGrid.builder(
-              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                crossAxisCount: 2,
-                crossAxisSpacing: AppSizes.productGridSpacingH,
-                mainAxisSpacing: AppSizes.productGridSpacingV,
-                mainAxisExtent: AppSizes.productCardHeight,
+          // Live popular products (Firestore).
+          Obx(
+            () => SliverPadding(
+              padding: const EdgeInsets.fromLTRB(
+                AppSizes.homePaddingH,
+                0,
+                AppSizes.homePaddingH,
+                AppSizes.productGridBottomPadding,
               ),
-              itemCount: controller.popularProducts.length,
-              itemBuilder: (_, i) {
-                final product = controller.popularProducts[i];
-                return ProductCard(
-                  product: product,
-                  onTap: () => controller.openProduct(product),
-                  onAdd: () => controller.quickAdd(product),
-                );
-              },
+              sliver: SliverGrid.builder(
+                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                  crossAxisCount: 2,
+                  crossAxisSpacing: AppSizes.productGridSpacingH,
+                  mainAxisSpacing: AppSizes.productGridSpacingV,
+                  mainAxisExtent: AppSizes.productCardHeight,
+                ),
+                itemCount: controller.popularProducts.length,
+                itemBuilder: (_, i) {
+                  final product = controller.popularProducts[i];
+                  return ProductCard(
+                    product: product,
+                    onTap: () => controller.openProduct(product),
+                    onAdd: () => controller.quickAdd(product),
+                  );
+                },
+              ),
             ),
           ),
         ],

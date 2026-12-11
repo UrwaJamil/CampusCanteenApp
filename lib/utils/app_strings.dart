@@ -25,6 +25,13 @@ class AppStrings {
   static const String addressLabel = 'Address';
   static const String addressHint = 'Address Line 1';
 
+  // Sign Up account type + admin
+  static const String accountTypeUser = 'User';
+  static const String accountTypeAdmin = 'Admin';
+  static const String adminCodeLabel = 'Admin Access Code';
+  static const String adminCodeHint = 'Enter admin code';
+  static const String invalidAdminCode = 'Invalid admin access code';
+
   // Half-width field hints (Sign Up)
   static const String cityHint = 'City';
   static const String stateHint = 'State';
@@ -305,14 +312,192 @@ class AppStrings {
   static const String noInternetRoute =
       'No internet connection. Showing a straight line.';
   static const String callFailed = 'Could not start the call';
-  // Catalog (mock data until Firestore)
+  // Seeded menu (written to Firestore by SeedService)
   static const String pizza = 'Pizza';
   static const String burger = 'Burger';
   static const String shawarma = 'Shawarma';
   static const String rolls = 'Rolls';
+  static const String drinks = 'Drinks';
   static const String periPeriPizzaSmall = 'Peri Peri Pizza Small';
   static const String zingerBurger = 'Zinger Burger';
   static const String chickenShawarma = 'Chicken Shawarma';
   static const String chickenRoll = 'Chicken Roll';
-  static const String noodleEx = 'Noodle Ex'; // temporary cart seed
+  static const String noodleEx = 'Noodle Ex';
+  static const String breakfast = 'Breakfast';
+  static const String noodles = 'Noodles';
+
+  // Order status
+  static const String cancelled = 'Cancelled';
+  static const String amUpper = 'AM';
+  static const String pmUpper = 'PM';
+
+  // ───────── Admin ─────────
+  static const String dashboard = 'Dashboard';
+  static const String orders = 'Orders';
+  static const String deals = 'Deals';
+  static const String riders = 'Riders';
+  static const String feedbacks = 'Feedbacks';
+  static const String setting = 'Setting';
+  static const String totalReceivedOrders = 'Total Received\nOrders';
+  static const String totalCompletedOrders = 'Total Completed\nOrders';
+  static const String newOrders = 'New Orders';
+  static const String noNewOrders = 'No new orders';
+  static const String viewOrder = 'View Order';
+  static const String orderSummaryTitle = 'Order Summary';
+  static const String cancelOrderTitle = 'Cancel order?';
+  static String cancelOrderMessage(int orderId) =>
+      'Order #$orderId will be marked as cancelled.';
+  static const String cancelOrder = 'Cancel Order';
+  static const String indexNeeded = 'Database index needed - see console';
+
+  // Admin Categories / menu
+  static const String addingNewCategory = 'Adding New Category';
+  static const String renameCategory = 'Rename Category'; // assumed
+  static const String categoryNameHint = 'Category Name';
+  static const String categoryName = 'Category name';
+  static const String categoryExists = 'This category already exists';
+  static const String categoryAdded = 'Category added';
+  static const String categoryRenamed = 'Category renamed';
+  static const String categoryDeleted = 'Category deleted';
+  static const String rename = 'Rename';
+  static const String removeItemsFirst = 'Remove its items first';
+  static const String deleteCategoryTitle = 'Delete category?';
+  static String deleteCategoryMessage(String name) =>
+      '"$name" will be deleted.';
+  static const String noItemsYet = 'No items yet. Tap + to add one.';
+  static const String addCategory = 'Add category';
+  static const String addItem = 'Add item';
+  static const String editItem = 'Edit item';
+  static const String addNewMenu = 'Add New Menu';
+  static const String editMenu = 'Edit Menu';
+  static const String menuSubtitle =
+      'Add Details of the Menu Listing as much as you can';
+  static const String uploadPhoto = 'Upload Photo';
+  static const String titleLabel = 'Title';
+  static const String productNameHint = 'Product Name';
+  static const String categoryLabel = 'Category';
+  static const String selectOne = 'Select One';
+  static const String setPrice = 'Set Price';
+  static const String priceHint = 'Rs 00.00';
+  static const String discountLabel = 'Discount';
+  static const String add = 'Add';
+  static const String deleteItem = 'Delete Item';
+  static const String itemAdded = 'Item added';
+  static const String itemUpdated = 'Item updated';
+  static const String itemDeleted = 'Item deleted';
+  static const String deleteItemTitle = 'Delete item?';
+  static String deleteItemMessage(String name) =>
+      '"$name" will be removed from the menu.';
+  static const String categoryRequired = 'Please select a category';
+  static const String priceMustBePositive = 'Price must be more than 0';
+  static const String discountTooHigh = 'Discount must be less than the price';
+  static const String menuPhotoTooLargeMessage =
+      'Please choose a smaller photo (max 700 KB).';
+  static String categoryHasItems(String name, int count) =>
+      '"$name" still has $count ${count == 1 ? 'item' : 'items'}.';
+  static const String permissionDenied = "You don't have permission";
+  static const String orderCancelled = 'Order cancelled';
+
+  // Seeded sample data (SeedService)
+  static const String specialStudentDeal = 'Special Student Deal';
+  static const String seedingBanner = 'Setting up sample data...';
+  static const String seedFailed = 'Sample data could not be saved';
+
+  // Admin Orders / Order Summary
+  static const String day = 'Day';
+  static const String week = 'Week';
+  static const String month = 'Month';
+  static const String statusNew = 'New';
+  static const String statusProcess = 'Process';
+  static const String statusDelivered = 'Delivered';
+  // Admin Order Summary "Order Status" dropdown (Figma).
+  static const String orderStatusLabel = 'Order Status';
+  static const String markNewTitle = 'Mark as new?'; // assumed
+  static String markNewMessage(int id) =>
+      'Order #$id will be marked as new.'; // assumed
+  static const String markNew = 'Mark as New'; // assumed
+  static const String orderMarkedNew = 'Order marked as new'; // assumed
+  static const String expectedDeliveryLabel = 'Expected Delivery:';
+  static const String quantityLabel = 'Quantity:';
+  static const String totalAmountLabel = 'Total Amount:';
+  static const String viewDetails = 'View Details';
+  static const String noOrdersInPeriod = 'No orders in this period';
+  static const String accept = 'Accept';
+  static const String acceptOrderTitle = 'Accept order?';
+  static String acceptOrderMessage(int id) =>
+      'Order #$id will be marked as processing.';
+  static const String orderAccepted = 'Order accepted';
+  static const String markAsDelivered = 'Mark as Delivered';
+  static const String deliverOrderTitle = 'Mark as delivered?';
+  static String deliverOrderMessage(int id) =>
+      'Order #$id will be marked as delivered.';
+  static const String orderDelivered = 'Order delivered';
+
+  // Deals
+  static const String addDeal = 'Add deal';
+  static const String editDeal = 'Edit deal';
+  static const String noDealsYet = 'No deals yet. Tap + to add one.';
+  static const String createADeal = 'Create a Deal';
+  static const String editDealTitle = 'Edit Deal'; // assumed
+  static const String dealTitleHint = 'Special Student Deal';
+  static const String selectItems = 'Select Items';
+  static const String selectAtLeastTwo = 'Select at least 2 items';
+  static const String searchItemsHint = 'Search items'; // assumed
+  static const String done = 'Done';
+  static const String create = 'Create';
+  static const String deleteDeal = 'Delete Deal';
+  static const String dealCreated = 'Deal created';
+  static const String dealUpdated = 'Deal updated';
+  static const String dealDeleted = 'Deal deleted';
+  static const String deleteDealTitle = 'Delete deal?';
+  static String deleteDealMessage(String title) => '"$title" will be removed.';
+  static String dealCartName(String title) => 'Deal: $title';
+
+  // Dashboard small stats / Running Orders sheet
+  static const String runningOrdersLabel = 'RUNNING ORDERS';
+  static const String orderRequestLabel = 'ORDER REQUEST';
+  static String runningOrdersTitle(int n) => '$n Running Orders';
+  static String orderRequestsTitle(int n) => '$n Order Requests';
+  static String moreItems(String name, int more) => '$name +$more more';
+  static String orderIdShort(int id) => 'ID: $id';
+  static String categoryTag(String category) => '#$category';
+  static const String noRunningOrders = 'No running orders'; // assumed
+  static const String noOrderRequests = 'No order requests'; // assumed
+
+  // Notifications
+  static const String notifications = 'Notifications';
+  static String messagesTab(int n) => 'Messages ($n)';
+  // Figma "Notification" texts.
+  static const String placedNewOrder = 'Placed a new order';
+  static const String cancelledAnOrder = 'agreed to cancel';
+
+  /// [rating] as "5" / "4.5" (Formatters.ratingShort).
+  static String leftReview(String rating) => 'left a $rating star review';
+  static const String customerFallback = 'Customer'; // assumed
+  static const String noNotifications = 'No notifications yet'; // assumed
+  static const String justNow = 'Just now'; // assumed
+  static String minutesAgo(int n) => '$n min ago';
+  static String hoursAgo(int n) => '$n hr ago'; // assumed
+  static String daysAgo(int n) => n == 1 ? '1 day ago' : '$n days ago';
+
+  // Reviews
+  static const String reviews = 'Reviews';
+  static const String noReviewsYet = 'No reviews yet';
+  static const String deleteReview = 'Delete review';
+  static const String deleteReviewTitle = 'Delete review?'; // assumed
+  static String deleteReviewMessage(String title) =>
+      '"$title" will be removed.'; // assumed
+  static const String reviewDeleted = 'Review deleted';
+  static const String moreOptions = 'More options';
+
+  // Admin Profile (Figma "Supplier profile") / admin Edit Profile
+  static const String businessNameLabel = 'Business Name';
+  static const String businessNameHint = 'Steve Harvey';
+  static const String adminPhoneHint = '+000 000 0000 000';
+  static const String reviewOrderPrefix = 'Order ';
+  static String quoted(String text) => '“$text”';
+  static const String openDirections = 'Directions'; // semantics, assumed
+  static const String directionsFailed =
+      'Could not open Google Maps'; // assumed
+  static const String editProfilePhoto = 'Change store photo'; // semantics
 }

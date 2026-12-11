@@ -37,4 +37,21 @@ class AppIcons {
   static const IconData logout = Icons.logout;
   static const IconData gallery = Icons.photo_library_outlined;
   static const IconData removePhoto = Icons.delete_outline;
+
+  // AppImage fallback (menu item without an image)
+  static const IconData imagePlaceholder = Icons.fastfood;
+
+  // Add New Menu: upload photo, category dropdown; category sheet rows.
+  static const IconData uploadPhoto = Icons.image_outlined;
+  static const IconData dropdown = Icons.keyboard_arrow_down;
+  static const IconData rename = Icons.edit_outlined;
+
+  /// Admin Reviews (no PNGs): "..." menu and the rating stars.
+  static const IconData moreHoriz = Icons.more_horiz;
+  static const IconData star = Icons.star;
+  static const IconData starBorder = Icons.star_border;
+  static const IconData starHalf = Icons.star_half;
+
+  /// Admin Profile review quote mark (no PNG).
+  static const IconData quote = Icons.format_quote;
 }

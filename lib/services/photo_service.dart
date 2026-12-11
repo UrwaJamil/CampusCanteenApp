@@ -5,26 +5,35 @@ import 'package:image_picker/image_picker.dart';
 
 import '../utils/app_constants.dart';
 
-/// Gallery picker (image_picker) + base64 helpers for the profile photo.
-/// The picker is created inside the method, so building the service never
-/// touches the platform (keeps widget tests plugin-free).
+/// Gallery picker (image_picker) + base64 helpers (profile photo, admin
+/// menu photos). The picker is created inside the method, so building the
+/// service never touches the platform (keeps widget tests plugin-free).
 class PhotoService {
-  /// Gallery image resized to max 300 x 300, JPEG quality 70; null if the
-  /// user cancels.
-  Future<Uint8List?> pickFromGallery() async {
+  /// Gallery image resized to fit [maxWidth] x [maxHeight] (null = no
+  /// limit), JPEG [quality]; null if the user cancels. Defaults = the
+  /// profile photo (300 x 300, quality 70).
+  Future<Uint8List?> pickFromGallery({
+    double? maxWidth = AppConstants.photoMaxSize,
+    double? maxHeight = AppConstants.photoMaxSize,
+    int quality = AppConstants.photoQuality,
+  }) async {
     final file = await ImagePicker().pickImage(
       source: ImageSource.gallery,
-      maxWidth: AppConstants.photoMaxSize,
-      maxHeight: AppConstants.photoMaxSize,
-      imageQuality: AppConstants.photoQuality,
+      maxWidth: maxWidth,
+      maxHeight: maxHeight,
+      imageQuality: quality,
     );
     return file?.readAsBytes();
   }
 
-  /// Base64 of [bytes], or null if it exceeds the 500 KB limit.
-  static String? encode(Uint8List bytes) {
+  /// Base64 of [bytes], or null if it exceeds [maxLength] (default: the
+  /// 500 KB profile photo limit).
+  static String? encode(
+    Uint8List bytes, {
+    int maxLength = AppConstants.photoMaxBase64Length,
+  }) {
     final encoded = base64Encode(bytes);
-    return encoded.length > AppConstants.photoMaxBase64Length ? null : encoded;
+    return encoded.length > maxLength ? null : encoded;
   }
 
   /// Bytes of a stored photo, or null if empty / corrupt.

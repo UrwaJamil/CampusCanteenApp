@@ -6,7 +6,6 @@ import 'package:flutter_map/flutter_map.dart';
 import 'package:get/get.dart';
 import 'package:latlong2/latlong.dart';
 
-import '../data/sample_orders.dart';
 import '../models/order_model.dart';
 import '../services/auth_service.dart';
 import '../services/launcher_service.dart';
@@ -31,11 +30,7 @@ class TrackOrderController extends GetxController {
     this._location,
     this._launcher, {
     OrderModel? order,
-  }) : order =
-           order ??
-           (Get.arguments is OrderModel
-               ? Get.arguments as OrderModel
-               : SampleOrders.ongoing.first);
+  }) : order = order ?? Get.arguments as OrderModel;
 
   final AuthService _auth;
   final OrderService _orders;
@@ -43,13 +38,11 @@ class TrackOrderController extends GetxController {
   final LocationService _location;
   final LauncherService _launcher;
 
+  /// The user's own Firestore order (opened from an Ongoing card).
   final OrderModel order;
-  late final bool isSample = SampleOrders.isSample(order);
 
-  /// When the order was placed (samples: 2 minutes before opening).
-  late final DateTime orderedAt = isSample
-      ? clock.now().subtract(AppConstants.sampleOrderAge)
-      : (order.createdAt ?? clock.now());
+  /// When the order was placed (pending server time = now).
+  late final DateTime orderedAt = order.createdAt ?? clock.now();
 
   static const LatLng canteenLocation = AppConstants.canteenLocation;
 
@@ -63,6 +56,10 @@ class TrackOrderController extends GetxController {
 
   final remainingMins = 0.obs;
   final currentStep = 0.obs;
+
+  /// Live order status (OrderStatus) and when it last changed.
+  late final status = order.status.obs;
+  late DateTime? _statusUpdatedAt = order.statusUpdatedAt;
 
   /// Current sheet height in px (from the view), for camera padding and
   /// the attribution position.
@@ -99,14 +96,17 @@ class TrackOrderController extends GetxController {
     _prepareMap();
   }
 
-  /// remainingMins + currentStep from the elapsed minutes.
+  /// currentStep from the status (+ minutes since it changed);
+  /// remainingMins from the minutes since the order (0 once delivered).
   void _tick() {
-    final elapsed = elapsedMins;
-    remainingMins.value = Tracking.remainingMins(
-      order.expectedDeliveryMins,
-      elapsed,
+    currentStep.value = Tracking.stepFor(
+      status.value,
+      _statusUpdatedAt,
+      clock.now(),
     );
-    currentStep.value = Tracking.currentStep(elapsed);
+    remainingMins.value = status.value == OrderStatus.delivered
+        ? 0
+        : Tracking.remainingMins(order.expectedDeliveryMins, elapsedMins);
   }
 
   // ───────── Delivery location + route ─────────
@@ -175,8 +175,14 @@ class TrackOrderController extends GetxController {
   /// by a future rider app). Until they exist, the courier is simulated.
   void _listenCourier() {
     final uid = _auth.currentUid;
-    if (isSample || uid == null) return;
-    _orderSub = _orders.watchOrder(uid, order.orderId).listen((live) {
+    if (uid == null) return;
+    _orderSub = _orders.watchOrder(uid, order.docKey).listen((live) {
+      if (live != null) {
+        status.value = live.status;
+        _statusUpdatedAt = live.statusUpdatedAt;
+        _tick();
+        _updateSimulatedCourier();
+      }
       final position = live?.courierLocation;
       if (position == null) return;
       _liveCourier = true;
@@ -193,14 +199,22 @@ class TrackOrderController extends GetxController {
     );
   }
 
-  /// At the canteen until minute 10, then along the route by the elapsed
-  /// fraction up to expectedDeliveryMins.
+  /// At the canteen until the timeline reaches "picked up" (and minute
+  /// 10), then along the route by the elapsed fraction up to
+  /// expectedDeliveryMins; at the destination once delivered.
   void _updateSimulatedCourier() {
     if (_liveCourier) return;
-    final fraction = Tracking.courierFraction(
-      clock.now().difference(orderedAt),
-      order.expectedDeliveryMins,
-    );
+    final double fraction;
+    if (status.value == OrderStatus.delivered) {
+      fraction = 1;
+    } else if (currentStep.value < Tracking.stepPickedUp) {
+      fraction = 0;
+    } else {
+      fraction = Tracking.courierFraction(
+        clock.now().difference(orderedAt),
+        order.expectedDeliveryMins,
+      );
+    }
     courierLocation.value =
         Tracking.pointAlong(routePoints, fraction) ?? canteenLocation;
   }

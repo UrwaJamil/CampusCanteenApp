@@ -1,14 +1,14 @@
 import 'package:get/get.dart';
 
 import '../../controllers/categories_controller.dart';
-import '../../services/catalog_service.dart';
+import '../../services/menu_service.dart';
 
 class CategoriesBinding extends Bindings {
   @override
   void dependencies() {
-    Get.lazyPut<CatalogService>(() => CatalogService(), fenix: true);
+    Get.lazyPut<MenuService>(() => MenuService(), fenix: true);
     Get.lazyPut<CategoriesController>(
-      () => CategoriesController(Get.find<CatalogService>()),
+      () => CategoriesController(Get.find<MenuService>()),
     );
   }
 }

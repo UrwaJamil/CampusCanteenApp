@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../models/cart_item_model.dart';
+import 'app_image.dart';
 import '../utils/app_assets.dart';
 import '../utils/app_colors.dart';
 import '../utils/app_sizes.dart';
@@ -49,8 +50,9 @@ class CartItemCard extends StatelessWidget {
               top: AppSizes.cartImageInset,
               child: ClipRRect(
                 borderRadius: BorderRadius.circular(AppSizes.cartImageRadius),
-                child: Image.asset(
-                  item.image,
+                child: AppImage(
+                  imageBase64: item.imageBase64,
+                  imageAsset: item.image,
                   width: AppSizes.cartImageSize,
                   height: AppSizes.cartImageSize,
                   fit: BoxFit.cover,
