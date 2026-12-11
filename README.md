@@ -3,6 +3,67 @@
 A Flutter mobile app for ordering food from a university canteen, with a **user app** and an **admin dashboard** in one codebase. Built from a Figma design using **GetX (MVC)** and **Firebase**.
 
 ---
+## Screenshots
+
+### User app
+
+<table>
+  <tr>
+    <th>Sign in</th>
+    <th>Home</th>
+    <th>Category products</th>
+    <th>Cart</th>
+  </tr>
+  <tr>
+    <td><img src="screenshots/user/signin.png" width="200"/></td>
+    <td><img src="screenshots/user/home.png" width="200"/></td>
+    <td><img src="screenshots/user/category-products.png" width="200"/></td>
+    <td><img src="screenshots/user/cart.png" width="200"/></td>
+  </tr>
+  <tr>
+    <th>Order summary</th>
+    <th>Payment methods</th>
+    <th>Profile</th>
+    <th>Track order</th>
+  </tr>
+  <tr>
+    <td><img src="screenshots/user/ordersummary.png" width="200"/></td>
+    <td><img src="screenshots/user/paymentmethod.png" width="200"/></td>
+    <td><img src="screenshots/user/profile.png" width="200"/></td>
+    <td><img src="screenshots/user/trackorder.jpeg" width="200"/></td>
+  </tr>
+</table>
+
+### Admin dashboard
+
+<table>
+  <tr>
+    <th>Admin sign up</th>
+    <th>Dashboard</th>
+    <th>Side menu</th>
+    <th>Running orders</th>
+  </tr>
+  <tr>
+    <td><img src="screenshots/admin/signup.png" width="200"/></td>
+    <td><img src="screenshots/admin/dashboard.png" width="200"/></td>
+    <td><img src="screenshots/admin/drawer.png" width="200"/></td>
+    <td><img src="screenshots/admin/runningorders.png" width="200"/></td>
+  </tr>
+  <tr>
+    <th>Categories</th>
+    <th>Add new menu</th>
+    <th>Orders</th>
+    <th>Supplier profile</th>
+  </tr>
+  <tr>
+    <td><img src="screenshots/admin/categories.png" width="200"/></td>
+    <td><img src="screenshots/admin/newmenu.png" width="200"/></td>
+    <td><img src="screenshots/admin/orders.png" width="200"/></td>
+    <td><img src="screenshots/admin/profile.png" width="200"/></td>
+  </tr>
+</table>
+
+---
 
 ## Features
 
@@ -38,7 +99,7 @@ A Flutter mobile app for ordering food from a university canteen, with a **user 
 | Navigation | GetX named routes with middleware (role-based) |
 | Authentication | Firebase Authentication |
 | Database | Cloud Firestore |
-| Maps | flutter_map + OpenStreetMap / CARTO tiles, OSRM routing |
+| Maps | flutter_map + OpenStreetMap tiles, OSRM routing |
 | Location | geolocator |
 | Images | image_picker (stored as compressed base64 in Firestore) |
 | Fonts | Poppins, Prompt, Sen, Lato |
