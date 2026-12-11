@@ -1,17 +1,143 @@
-# smart_canteen
+# Campus Canteen App
 
-A new Flutter project.
+A Flutter mobile app for ordering food from a university canteen, with a **user app** and an **admin dashboard** in one codebase. Built from a Figma design using **GetX (MVC)** and **Firebase**.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## Features
 
-A few resources to get you started if this is your first Flutter project:
+### User app
+- Sign up / sign in with phone number and password
+- Home with categories, deals and most popular items
+- Category products with search and an add-to-cart sheet
+- Cart, order summary, delivery address and payment methods (card, PayPal, Apple Pay, Google Pay - demo only)
+- Payment successful screen
+- Profile with ongoing and history orders, re-order
+- Live order tracking on a real map (OpenStreetMap) with route and courier progress
+- Edit profile with photo upload, saved addresses, change password, delete account
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+### Admin dashboard
+- Admin sign up protected by a secret admin access code
+- Dashboard with order statistics, new orders, running orders and order requests
+- Categories and menu management (add, edit, delete items with photos and discounts)
+- Deals management
+- Orders list with day / week / month filters and order status updates
+- Notifications and customer reviews
+- Supplier profile and edit profile
+- Settings (change password, delete account, log out)
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+---
+
+## Tech stack
+
+| Part | Technology |
+|---|---|
+| Framework | Flutter (Dart) |
+| State management | GetX |
+| Architecture | MVC (models, views, controllers) with GetX bindings |
+| Navigation | GetX named routes with middleware (role-based) |
+| Authentication | Firebase Authentication |
+| Database | Cloud Firestore |
+| Maps | flutter_map + OpenStreetMap / CARTO tiles, OSRM routing |
+| Location | geolocator |
+| Images | image_picker (stored as compressed base64 in Firestore) |
+| Fonts | Poppins, Prompt, Sen, Lato |
+
+---
+
+## Project structure
+
+```
+lib/
+├── app/
+│   ├── bindings/      # GetX bindings
+│   └── routes/        # Route names and pages
+├── controllers/       # Business logic (GetX controllers)
+├── models/            # Data models
+├── services/          # Firebase, menu, route and seed services
+├── utils/             # Colors, text styles, sizes, assets, validators
+├── views/             # Screens (one folder per screen)
+├── widgets/           # Reusable widgets
+└── main.dart
+assets/
+├── fonts/
+├── icons/
+└── images/
+docs/
+└── SPEC.md            # Full technical specification
+```
+
+---
+
+## Getting started
+
+### Requirements
+- Flutter SDK (stable)
+- Android Studio or VS Code
+- A Firebase project
+- Node.js (for the Firebase CLI)
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/UrwaJamil/Campus-Canteen-App-.git
+cd Campus-Canteen-App-
+flutter pub get
+```
+
+### 2. Connect Firebase
+```bash
+npm install -g firebase-tools
+firebase login
+dart pub global activate flutterfire_cli
+flutterfire configure
+```
+In the Firebase console:
+1. Enable **Authentication > Email/Password**.
+2. Create a **Cloud Firestore** database.
+3. Publish the security rules described in `docs/SPEC.md` and set your own admin access code inside them.
+
+### 3. Run the app
+```bash
+flutter run
+```
+
+---
+
+## Accounts and roles
+
+- **User:** choose **User** on the sign up screen.
+- **Admin:** choose **Admin** on the sign up screen and enter the admin access code. The code exists only in the Firestore security rules and is not stored in this repository.
+
+After sign in, the app opens the user home or the admin dashboard automatically, based on the account role.
+
+## Sample data
+
+The first time an admin signs in, the app saves the example data from the Figma design to Firestore (categories, menu items, deals, sample customers, orders and reviews), so every screen has realistic content.
+
+---
+
+## Demo accounts
+
+Use these accounts to see the screens with the example data from the Figma design:
+
+| Panel | Name | Phone number | Password |
+|---|---|---|---|
+| Admin | Urwa Jamil | 03000000000 | Abcd@123 |
+| User | Ajwa Irfan | 03001111111 | Abcd@123 |
+
+- **Admin panel:** dashboard statistics, new and running orders, categories and menu, deals, orders with status badges, notifications, reviews and the supplier profile.
+- **User panel:** home with categories and deals, cart and checkout flow, and a profile with 4 ongoing and 4 delivered orders (track order and re-order).
+
+New accounts start empty. Only these two demo accounts have example orders and profile data.
+
+## Notes
+
+- Payments are a demo. No real payment is processed, and full card numbers or CVV are never stored.
+- The courier position on the tracking map is simulated along the real road route until a rider app provides live locations.
+- The OSRM public server is used for routing and is meant for demos, not production.
+
+---
+
+## Author
+
+**Urwa Jamil** - [GitHub](https://github.com/UrwaJamil)
